@@ -216,62 +216,46 @@ if ($slug === 'design') {
     sg_header($content, 'Design Your Own Uniform | Shak Gears', 'Preview team colors, a team name, and a number, then send the look with a quote request.', 'https://shakgears.com/design/');
     sg_breadcrumbs([['label' => 'Design your uniform']]);
     ?>
-    <section class="section">
-      <div class="wrap design-layout">
-        <div class="panel">
-          <h1>Design your own uniform</h1>
-          <p>Drag the uniform to rotate it. Final artwork, fabrics, and sizing are confirmed with the quote.</p>
-          <label>Product
-            <select id="design-product">
-              <?php foreach (sg_products($content) as $product): ?>
-                <option value="<?= sg_h($product['slug']) ?>"<?= $selected === $product['slug'] ? ' selected' : '' ?>><?= sg_h($product['name']) ?></option>
-              <?php endforeach; ?>
-            </select>
-          </label>
-          <label>Main color
-            <input id="design-body" type="color" value="#10243f">
-            <span class="swatches" data-color-for="design-body">
-              <button type="button" data-color="#10243f" style="background:#10243f" aria-label="Navy"></button>
-              <button type="button" data-color="#e10613" style="background:#e10613" aria-label="Red"></button>
-              <button type="button" data-color="#ffffff" style="background:#ffffff" aria-label="White"></button>
-              <button type="button" data-color="#141414" style="background:#141414" aria-label="Black"></button>
-              <button type="button" data-color="#1f6b3a" style="background:#1f6b3a" aria-label="Green"></button>
-            </span>
-          </label>
-          <label>Trim color
-            <input id="design-trim" type="color" value="#e10613">
-            <span class="swatches" data-color-for="design-trim">
-              <button type="button" data-color="#e10613" style="background:#e10613" aria-label="Red trim"></button>
-              <button type="button" data-color="#ffffff" style="background:#ffffff" aria-label="White trim"></button>
-              <button type="button" data-color="#f0c14b" style="background:#f0c14b" aria-label="Gold trim"></button>
-              <button type="button" data-color="#10243f" style="background:#10243f" aria-label="Navy trim"></button>
-            </span>
-          </label>
-          <label class="bottom-field">Shorts or pants color
-            <input id="design-bottom" type="color" value="#10243f">
-            <span class="swatches" data-color-for="design-bottom">
-              <button type="button" data-color="#10243f" style="background:#10243f" aria-label="Navy bottom"></button>
-              <button type="button" data-color="#ffffff" style="background:#ffffff" aria-label="White bottom"></button>
-              <button type="button" data-color="#141414" style="background:#141414" aria-label="Black bottom"></button>
-              <button type="button" data-color="#e10613" style="background:#e10613" aria-label="Red bottom"></button>
-            </span>
-          </label>
-          <label>Team or player name <input id="design-team" maxlength="16" value="SHAK"></label>
-          <label>Number <input id="design-number" maxlength="3" value="10"></label>
-          <div class="view-row">
-            <button class="button secondary" type="button" data-kit-view="front">Front</button>
-            <button class="button secondary" type="button" data-kit-view="side">Side</button>
-            <button class="button secondary" type="button" data-kit-view="back">Back</button>
-            <button class="button secondary" type="button" id="design-reset">Reset</button>
-          </div>
-          <a class="button" id="design-quote" href="/quote/">Send this look with a quote</a>
+    <?php
+    $designs = [
+        'classic' => 'Classic',
+        'contrast' => 'Contrast',
+        'hoops' => 'Hoops',
+        'stripe' => 'Stripe',
+        'panels' => 'Panels',
+        'fade' => 'Fade',
+    ];
+    $palette = [
+        '#10243f' => 'Navy',
+        '#e10613' => 'Red',
+        '#ffffff' => 'White',
+        '#141414' => 'Black',
+        '#1f6b3a' => 'Green',
+        '#f0c14b' => 'Gold',
+        '#1d4f91' => 'Royal',
+        '#6b2d5b' => 'Maroon',
+        '#f4f1ea' => 'Cream',
+        '#8d99a6' => 'Grey',
+        '#f28c28' => 'Orange',
+        '#2f6f8f' => 'Teal',
+    ];
+    ?>
+    <section class="designer" id="designer">
+      <div class="designer-stage" id="design-preview" aria-live="polite">
+        <div class="designer-tools" aria-label="View controls">
+          <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+          <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
+          <button type="button" data-rotate="-28" aria-label="Turn left">↺</button>
+          <button type="button" data-rotate="28" aria-label="Turn right">↻</button>
+          <button type="button" data-kit-view="front" aria-label="Reset view">⌂</button>
         </div>
-        <div class="design-preview" id="design-preview" aria-live="polite">
-          <div class="kit-stage" id="kit-stage" data-kind="soccer" data-bottom="shorts" tabindex="0" aria-label="3D uniform preview. Drag to rotate.">
+        <div class="kit-stage" id="kit-stage" data-kind="soccer" data-bottom="shorts" data-design="classic" tabindex="0" aria-label="3D uniform preview. Drag to rotate.">
+          <div class="kit-zoom" id="kit-zoom">
             <div class="kit-orbit" id="kit-orbit">
               <div class="garment garment-top">
                 <div class="face front">
                   <?php sg_kit_top('front'); ?>
+                  <img class="kit-logo" id="kit-logo" alt="" hidden>
                   <strong class="front-number" id="front-number">10</strong>
                 </div>
                 <div class="face back">
@@ -285,11 +269,100 @@ if ($slug === 'design') {
                 <div class="face back"><?php sg_kit_bottom('back'); ?></div>
               </div>
             </div>
-            <div class="kit-floor" aria-hidden="true"></div>
-            <p class="spin-hint">Drag to rotate</p>
           </div>
+          <div class="kit-floor" aria-hidden="true"></div>
+          <p class="spin-hint">Drag to turn the uniform</p>
         </div>
       </div>
+      <aside class="designer-panel">
+        <div class="designer-head">
+          <h1>Design your own uniform</h1>
+          <label>Product
+            <select id="design-product">
+              <?php foreach (sg_products($content) as $product): ?>
+                <option value="<?= sg_h($product['slug']) ?>"<?= $selected === $product['slug'] ? ' selected' : '' ?>><?= sg_h($product['name']) ?></option>
+              <?php endforeach; ?>
+            </select>
+          </label>
+          <p>Pick a design, colours, name, number, or logo. Final artwork is confirmed with the quote.</p>
+        </div>
+        <div class="designer-tabs" role="tablist">
+          <button type="button" class="active" data-tab="design" role="tab" aria-selected="true">Design</button>
+          <button type="button" data-tab="colours" role="tab" aria-selected="false">Colours</button>
+          <button type="button" data-tab="text" role="tab" aria-selected="false">Text</button>
+          <button type="button" data-tab="logos" role="tab" aria-selected="false">Logos</button>
+        </div>
+        <div class="designer-pane" data-pane="design">
+          <div class="design-grid">
+            <?php foreach ($designs as $id => $label): ?>
+              <button type="button" class="design-choice<?= $id === 'classic' ? ' active' : '' ?>" data-design="<?= sg_h($id) ?>">
+                <span class="design-thumb" data-thumb="<?= sg_h($id) ?>" aria-hidden="true"></span>
+                <span><?= sg_h($label) ?></span>
+              </button>
+            <?php endforeach; ?>
+          </div>
+        </div>
+        <div class="designer-pane" data-pane="colours" hidden>
+          <div class="colour-zones">
+            <button type="button" class="colour-zone active" data-zone="body"><span class="zone-swatch" id="swatch-body"></span><span>Main colour</span></button>
+            <button type="button" class="colour-zone" data-zone="trim"><span class="zone-swatch" id="swatch-trim"></span><span>Second colour</span></button>
+            <button type="button" class="colour-zone" data-zone="collar"><span class="zone-swatch" id="swatch-collar"></span><span>Collar colour</span></button>
+            <button type="button" class="colour-zone bottom-field" data-zone="bottom"><span class="zone-swatch" id="swatch-bottom"></span><span>Shorts or pants</span></button>
+          </div>
+          <div class="colour-palette" id="colour-palette">
+            <?php foreach ($palette as $hex => $label): ?>
+              <button type="button" data-palette="<?= sg_h($hex) ?>" style="background:<?= sg_h($hex) ?>" aria-label="<?= sg_h($label) ?>" title="<?= sg_h($label) ?>"></button>
+            <?php endforeach; ?>
+          </div>
+          <input id="design-body" type="hidden" value="#10243f">
+          <input id="design-trim" type="hidden" value="#e10613">
+          <input id="design-collar" type="hidden" value="#e10613">
+          <input id="design-bottom" type="hidden" value="#10243f">
+        </div>
+        <div class="designer-pane" data-pane="text" hidden>
+          <label>Team or player name <input id="design-team" maxlength="16" value="SHAK"></label>
+          <label>Number <input id="design-number" maxlength="3" value="10"></label>
+          <label>Font
+            <select id="design-font">
+              <option value="Oswald, sans-serif">Oswald</option>
+              <option value="Poppins, sans-serif">Poppins</option>
+              <option value="Arial, sans-serif">Arial</option>
+              <option value="Georgia, serif">Georgia</option>
+            </select>
+          </label>
+          <label>Text colour
+            <span class="colour-palette compact" data-text-palette>
+              <?php foreach ($palette as $hex => $label): ?>
+                <button type="button" data-text-color="<?= sg_h($hex) ?>" style="background:<?= sg_h($hex) ?>" aria-label="<?= sg_h($label) ?> text"></button>
+              <?php endforeach; ?>
+            </span>
+          </label>
+          <label>Number size
+            <input id="design-size" type="range" min="36" max="78" value="58">
+          </label>
+          <label class="check-row"><input id="show-front-number" type="checkbox" checked> Front number</label>
+          <label class="check-row"><input id="show-back-name" type="checkbox" checked> Back name</label>
+          <label class="check-row"><input id="show-back-number" type="checkbox" checked> Back number</label>
+          <input id="design-text" type="hidden" value="#ffffff">
+        </div>
+        <div class="designer-pane" data-pane="logos" hidden>
+          <label>Upload a logo
+            <input id="design-logo" type="file" accept="image/png,image/jpeg,image/webp">
+          </label>
+          <label>Logo size
+            <input id="design-logo-size" type="range" min="24" max="44" value="32">
+          </label>
+          <button class="button secondary" type="button" id="design-logo-clear">Remove logo</button>
+          <p>The logo is placed on the chest for this preview. Attach the same file on the quote form so it can be reviewed.</p>
+        </div>
+        <div class="designer-actions">
+          <button class="button secondary" type="button" id="design-undo">Undo</button>
+          <button class="button secondary" type="button" id="design-save">Save draft</button>
+          <button class="button secondary" type="button" id="design-reset">Reset</button>
+          <a class="button designer-quote" id="design-quote" href="/quote/">Request a quote</a>
+          <p class="designer-status" id="design-status" hidden></p>
+        </div>
+      </aside>
     </section>
     <?php
     sg_footer($content);

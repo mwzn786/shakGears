@@ -90,7 +90,12 @@
     });
 
     apply();
-    return { setRotation };
+    return {
+      setRotation,
+      getRotation() {
+        return { rotY, rotX };
+      },
+    };
   }
 
   function measureCard(card, img) {
