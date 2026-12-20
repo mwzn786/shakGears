@@ -1,1 +1,7 @@
-ErrorDocument 404 /404.html
+DirectoryIndex index.php index.html
+ErrorDocument 404 /404.php
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(data|includes)/ - [F,L]
+</IfModule>

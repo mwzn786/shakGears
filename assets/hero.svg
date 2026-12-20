@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 720" role="img" aria-label="Custom team jerseys">
+  <rect width="900" height="720" fill="#12203a"/>
+  <path d="M70 150 L170 90 H290 L390 150 L345 220 L300 190 V520 H160 V190 L115 220 Z" fill="#10243f" stroke="#ffffff" stroke-width="8"/>
+  <path d="M170 90 H290 L260 160 H200 Z" fill="#e10613"/>
+  <text x="230" y="360" text-anchor="middle" font-family="Arial" font-size="92" font-weight="700" fill="#ffffff">11</text>
+  <path d="M330 190 L410 145 H510 L590 190 L555 250 L520 228 V540 H400 V228 L365 250 Z" fill="#f4f6f8" stroke="#d5dbe3" stroke-width="8"/>
+  <text x="460" y="370" text-anchor="middle" font-family="Arial" font-size="84" font-weight="700" fill="#10243f">07</text>
+  <path d="M560 150 L660 90 H780 L880 150 L835 220 L790 190 V520 H650 V190 L605 220 Z" fill="#e10613" stroke="#ffffff" stroke-width="8"/>
+  <text x="720" y="360" text-anchor="middle" font-family="Arial" font-size="92" font-weight="700" fill="#ffffff">23</text>
+</svg>
