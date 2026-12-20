@@ -1,16 +1,49 @@
-const card = document.querySelector(".jersey-card");
+const toggle = document.querySelector(".nav-toggle");
+const nav = document.querySelector(".site-nav");
 
-if (card && window.matchMedia("(pointer: fine)").matches) {
-  const reset = () => {
-    card.style.transform = "rotateX(0deg) rotateY(0deg)";
-  };
-
-  card.addEventListener("pointermove", (event) => {
-    const bounds = card.getBoundingClientRect();
-    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
-    const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-    card.style.transform = `rotateX(${(-y * 14).toFixed(2)}deg) rotateY(${(x * 16).toFixed(2)}deg)`;
+if (toggle && nav) {
+  toggle.addEventListener("click", () => {
+    const open = nav.classList.toggle("open");
+    toggle.setAttribute("aria-expanded", String(open));
   });
+}
 
-  card.addEventListener("pointerleave", reset);
+const form = document.querySelector("[data-quote-form]");
+const result = document.querySelector("[data-quote-result]");
+
+if (form && result) {
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const required = ["name", "organization", "email", "product", "country"];
+    const missing = required.filter((field) => !String(data.get(field) || "").trim());
+
+    if (missing.length) {
+      result.hidden = false;
+      result.textContent = "Please complete your name, organization, email, country, and product.";
+      return;
+    }
+
+    const summary = [
+      `Name: ${data.get("name")}`,
+      `Organization: ${data.get("organization")}`,
+      `Role: ${data.get("role") || "Not specified"}`,
+      `Email: ${data.get("email")}`,
+      `Country: ${data.get("country")}`,
+      `Product: ${data.get("product")}`,
+      `Quantity: ${data.get("quantity") || "Not specified"}`,
+      `Colors or notes: ${data.get("notes") || "None"}`,
+    ].join("\n");
+
+    result.hidden = false;
+    result.innerHTML = "";
+    const heading = document.createElement("strong");
+    heading.textContent = "Quote request prepared.";
+    const note = document.createElement("p");
+    note.textContent =
+      "A business inbox is not connected to this form yet, so the request was not emailed. Copy this summary and keep it until Shak Gears contact details are added.";
+    const pre = document.createElement("pre");
+    pre.textContent = summary;
+    result.append(heading, note, pre);
+  });
 }
