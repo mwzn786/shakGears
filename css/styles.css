@@ -252,13 +252,195 @@ textarea { min-height: 120px; }
 .faq-section details { background: #273140; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; color: #d5dbe6; }
 .chart { border-bottom: 1px solid var(--line); padding: 12px 0; }
 .design-preview {
-  min-height: 420px;
+  min-height: 560px;
   display: grid;
   place-items: center;
-  background: var(--wash);
+  background:
+    radial-gradient(circle at 50% 18%, rgba(255,255,255,0.95), transparent 46%),
+    linear-gradient(180deg, #f7f9fc, #d5dee9);
   border-radius: 16px;
+  overflow: visible;
+  padding: 18px 12px 8px;
 }
-.preview-jersey { width: min(280px, 100%); height: auto; }
+.view-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 14px; }
+.bottom-field[hidden] { display: none; }
+.swatches { display: flex; gap: 8px; }
+.swatches button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(16, 36, 63, 0.18);
+  cursor: pointer;
+}
+.spin-stage {
+  position: relative;
+  width: 100%;
+  perspective: 1100px;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.spin-stage.dragging { cursor: grabbing; }
+.spin-card {
+  position: relative;
+  width: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.spin-card img {
+  width: 100%;
+  display: block;
+  backface-visibility: hidden;
+  transform: translateZ(11px);
+}
+.spin-back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg) translateZ(11px);
+  filter: brightness(0.78) saturate(0.88);
+}
+.spin-edge {
+  position: absolute;
+  background: var(--spin-edge, #c5ced8);
+  backface-visibility: hidden;
+}
+.spin-edge-left,
+.spin-edge-right {
+  top: 0;
+  left: calc(50% - 11px);
+  width: 22px;
+  height: var(--spin-h, 100%);
+}
+.spin-edge-left { transform: rotateY(-90deg) translateZ(calc(var(--spin-w, 100%) / 2)); }
+.spin-edge-right { transform: rotateY(90deg) translateZ(calc(var(--spin-w, 100%) / 2)); }
+.spin-edge-top,
+.spin-edge-bottom {
+  left: 0;
+  top: calc(50% - 11px);
+  width: var(--spin-w, 100%);
+  height: 22px;
+}
+.spin-edge-top { transform: rotateX(90deg) translateZ(calc(var(--spin-h, 100%) / 2)); }
+.spin-edge-bottom { transform: rotateX(-90deg) translateZ(calc(var(--spin-h, 100%) / 2)); }
+.spin-shadow {
+  display: block;
+  width: calc(72% - (var(--tilt, 0) * 18%));
+  height: 16px;
+  margin: 12px auto 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(16, 36, 63, 0.28), transparent 72%);
+}
+.spin-hint {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: center;
+}
+.hero-banner .spin-hint { color: rgba(255,255,255,0.8); }
+.hero-banner .spin-shadow { background: radial-gradient(ellipse, rgba(0, 0, 0, 0.45), transparent 72%); }
+.kit-stage {
+  position: relative;
+  width: min(440px, 100%);
+  min-height: 520px;
+  perspective: 1300px;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+.kit-stage.dragging { cursor: grabbing; }
+.kit-orbit {
+  position: relative;
+  width: 300px;
+  height: 460px;
+  transform-style: preserve-3d;
+}
+.garment {
+  position: absolute;
+  left: 20px;
+  width: 260px;
+  transform-style: preserve-3d;
+}
+.garment-top { top: 0; height: 292px; }
+.garment-bottom { top: 268px; height: 176px; }
+.face {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+.face.front { transform: translateZ(12px); }
+.face.back { transform: rotateY(180deg) translateZ(12px); }
+.kit-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.kit-svg .art { display: none; }
+.kit-fill { fill: var(--kit-body, #10243f); stroke: rgba(16, 36, 63, 0.28); stroke-width: 2; }
+.kit-bottom-fill { fill: var(--kit-bottom, #10243f); stroke: rgba(16, 36, 63, 0.28); stroke-width: 2; }
+.kit-pocket { fill: color-mix(in srgb, var(--kit-body, #10243f) 88%, #fff); stroke: var(--kit-trim, #e10613); stroke-width: 2; }
+.kit-trim-fill { fill: var(--kit-trim, #e10613); }
+.kit-trim-stroke { fill: none; stroke: var(--kit-trim, #e10613); stroke-width: 5; stroke-linecap: round; }
+.kit-shade { pointer-events: none; }
+.kit-stack {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.kit-stack .kit-svg { position: absolute; inset: 0; }
+.kit-stack .kit-fill,
+.kit-stack .kit-bottom-fill,
+.kit-stack .kit-pocket { fill: color-mix(in srgb, var(--kit-body, #10243f) 62%, #000); stroke: none; }
+.kit-stack .kit-bottom-fill { fill: color-mix(in srgb, var(--kit-bottom, #10243f) 62%, #000); }
+.kit-stack .kit-trim-fill,
+.kit-stack .kit-shade,
+.kit-stack .kit-trim-stroke { display: none; }
+.front-number, .back-number, .back-name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--kit-ink, #fff);
+  font-family: Oswald, sans-serif;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.22);
+  z-index: 3;
+  pointer-events: none;
+}
+.front-number { top: 108px; font-size: 58px; }
+.back-name { top: 78px; font-size: 18px; letter-spacing: 0.08em; }
+.back-number { top: 112px; font-size: 68px; }
+.kit-floor {
+  width: calc(210px - (var(--tilt, 0) * 70px));
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(16, 36, 63, 0.28), transparent 70%);
+}
+.kit-stage .spin-hint { margin-top: 8px; }
+.kit-stage[data-kind="soccer"] .art-jersey,
+.kit-stage[data-kind="basketball"] .art-tank,
+.kit-stage[data-kind="cricket"] .art-cricket,
+.kit-stage[data-kind="baseball"] .art-baseball,
+.kit-stage[data-kind="tracksuit"] .art-jacket,
+.kit-stage[data-kind="hoodie"] .art-hoodie,
+.kit-stage[data-kind="polo"] .art-polo { display: inline; }
+.kit-stage[data-bottom="shorts"] .art-shorts,
+.kit-stage[data-bottom="pants"] .art-pants { display: inline; }
+.kit-stage[data-kind="shorts"] .garment-top { display: none; }
+.kit-stage[data-kind="shorts"] .garment-bottom { top: 120px; }
+.kit-stage[data-kind="hoodie"] .garment-bottom,
+.kit-stage[data-kind="polo"] .garment-bottom { display: none; }
+.kit-stage[data-kind="hoodie"] .front-number { top: 108px; font-size: 46px; }
+.kit-stage[data-kind="polo"] .front-number { top: 128px; }
+.kit-stage[data-kind="hoodie"] .back-name { top: 108px; }
+.kit-stage[data-kind="hoodie"] .back-number { top: 140px; font-size: 54px; }
+.kit-stage[data-kind="basketball"] .front-number { top: 124px; }
+.kit-stage[data-kind="tracksuit"] .front-number { top: 108px; font-size: 42px; }
+.kit-stage[data-kind="shorts"] .garment-bottom { top: 140px; }
 .gallery-grid figure { padding: 12px; margin: 0; }
 .gallery-grid figcaption { margin-top: 8px; }
 .faq-section { padding-top: 48px; }
@@ -306,6 +488,7 @@ textarea { min-height: 120px; }
   }
   .drop-panel, .mega-panel { position: static; width: auto; box-shadow: none; }
   .hero-split { grid-template-columns: 1fr; }
+  .design-layout .design-preview { order: -1; }
   .search { max-width: none; }
   .site-header { position: relative; }
   .header-row { position: relative; justify-content: flex-end; }

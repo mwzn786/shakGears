@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 require_once __DIR__ . '/layout.php';
 require_once __DIR__ . '/quote-form.php';
+require_once __DIR__ . '/kit-art.php';
 
 sg_start_session();
 $content = sg_content();
@@ -22,7 +23,7 @@ function sg_product_card(array $product): void
     $image = sg_asset_url($product['image'] ?? '', '/assets/kits/' . ($product['slug'] ?? '') . '.svg');
     ?>
     <a class="product-card" href="/products/<?= sg_h($product['slug']) ?>/">
-      <img src="<?= sg_h($image) ?>" alt="<?= sg_h($product['name']) ?>">
+      <img class="spin-image" src="<?= sg_h($image) ?>" alt="<?= sg_h($product['name']) ?>">
       <h3><?= sg_h($product['name']) ?></h3>
       <span>Get team pricing</span>
     </a>
@@ -61,7 +62,7 @@ if ($slug === 'home') {
             <a class="button secondary" href="/products/">View products</a>
           </div>
         </div>
-        <img src="<?= sg_h($hero) ?>" alt="<?= sg_h($home['hero_alt'] ?? 'Custom team uniforms') ?>">
+        <img class="spin-image" src="<?= sg_h($hero) ?>" alt="<?= sg_h($home['hero_alt'] ?? 'Custom team uniforms') ?>">
       </div>
     </section>
     <section class="value-strip">
@@ -106,7 +107,7 @@ if ($slug === 'home') {
           <p>Choose a product, colors, team name, and number. The preview is a starting point for the quote, not a final production file.</p>
           <a class="button" href="/design/">Design uniform</a>
         </div>
-        <img class="feature-art" src="/assets/kits/basketball-uniforms.svg" alt="Basketball uniform preview">
+        <img class="feature-art spin-image" src="/assets/kits/basketball-uniforms.svg" alt="Basketball uniform preview">
       </div>
     </section>
     <?php if (!empty($content['testimonials'])): ?>
@@ -176,7 +177,7 @@ if (preg_match('#^products/([a-z0-9-]+)$#', $slug, $match)) {
             <?php sg_shop_sidebar($content, $product['slug']); ?>
             <div>
               <div class="product-hero">
-                <img src="<?= sg_h($image) ?>" alt="<?= sg_h($product['name']) ?>">
+                <img class="spin-image" src="<?= sg_h($image) ?>" alt="<?= sg_h($product['name']) ?>">
                 <div>
                   <p class="eyebrow">Custom teamwear</p>
                   <h1><?= sg_h($product['name']) ?></h1>
@@ -219,7 +220,7 @@ if ($slug === 'design') {
       <div class="wrap design-layout">
         <div class="panel">
           <h1>Design your own uniform</h1>
-          <p>This preview helps you describe the look. Final artwork, fabrics, and sizing are confirmed with the quote.</p>
+          <p>Drag the uniform to rotate it. Final artwork, fabrics, and sizing are confirmed with the quote.</p>
           <label>Product
             <select id="design-product">
               <?php foreach (sg_products($content) as $product): ?>
@@ -227,23 +228,69 @@ if ($slug === 'design') {
               <?php endforeach; ?>
             </select>
           </label>
-          <label>Jersey color <input id="design-body" type="color" value="#10243f"></label>
-          <label>Trim color <input id="design-trim" type="color" value="#e10613"></label>
-          <label>Team name <input id="design-team" maxlength="16" value="SHAK"></label>
+          <label>Main color
+            <input id="design-body" type="color" value="#10243f">
+            <span class="swatches" data-color-for="design-body">
+              <button type="button" data-color="#10243f" style="background:#10243f" aria-label="Navy"></button>
+              <button type="button" data-color="#e10613" style="background:#e10613" aria-label="Red"></button>
+              <button type="button" data-color="#ffffff" style="background:#ffffff" aria-label="White"></button>
+              <button type="button" data-color="#141414" style="background:#141414" aria-label="Black"></button>
+              <button type="button" data-color="#1f6b3a" style="background:#1f6b3a" aria-label="Green"></button>
+            </span>
+          </label>
+          <label>Trim color
+            <input id="design-trim" type="color" value="#e10613">
+            <span class="swatches" data-color-for="design-trim">
+              <button type="button" data-color="#e10613" style="background:#e10613" aria-label="Red trim"></button>
+              <button type="button" data-color="#ffffff" style="background:#ffffff" aria-label="White trim"></button>
+              <button type="button" data-color="#f0c14b" style="background:#f0c14b" aria-label="Gold trim"></button>
+              <button type="button" data-color="#10243f" style="background:#10243f" aria-label="Navy trim"></button>
+            </span>
+          </label>
+          <label class="bottom-field">Shorts or pants color
+            <input id="design-bottom" type="color" value="#10243f">
+            <span class="swatches" data-color-for="design-bottom">
+              <button type="button" data-color="#10243f" style="background:#10243f" aria-label="Navy bottom"></button>
+              <button type="button" data-color="#ffffff" style="background:#ffffff" aria-label="White bottom"></button>
+              <button type="button" data-color="#141414" style="background:#141414" aria-label="Black bottom"></button>
+              <button type="button" data-color="#e10613" style="background:#e10613" aria-label="Red bottom"></button>
+            </span>
+          </label>
+          <label>Team or player name <input id="design-team" maxlength="16" value="SHAK"></label>
           <label>Number <input id="design-number" maxlength="3" value="10"></label>
+          <div class="view-row">
+            <button class="button secondary" type="button" data-kit-view="front">Front</button>
+            <button class="button secondary" type="button" data-kit-view="side">Side</button>
+            <button class="button secondary" type="button" data-kit-view="back">Back</button>
+            <button class="button secondary" type="button" id="design-reset">Reset</button>
+          </div>
           <a class="button" id="design-quote" href="/quote/">Send this look with a quote</a>
         </div>
         <div class="design-preview" id="design-preview" aria-live="polite">
-          <svg class="preview-jersey" viewBox="0 0 280 320" role="img" aria-label="Uniform preview">
-            <path id="preview-body" d="M40 70 L95 28 H185 L240 70 L214 118 L186 100 V270 H94 V100 L66 118 Z" fill="#10243f" stroke="#ffffff" stroke-width="4"/>
-            <path id="preview-collar" d="M95 28 H185 L168 72 H112 Z" fill="#e10613"/>
-            <text id="preview-team" x="140" y="145" text-anchor="middle" font-family="Arial" font-size="22" font-weight="700" fill="#ffffff">SHAK</text>
-            <text id="preview-number" x="140" y="220" text-anchor="middle" font-family="Arial" font-size="64" font-weight="700" fill="#ffffff">10</text>
-          </svg>
+          <div class="kit-stage" id="kit-stage" data-kind="soccer" data-bottom="shorts" tabindex="0" aria-label="3D uniform preview. Drag to rotate.">
+            <div class="kit-orbit" id="kit-orbit">
+              <div class="garment garment-top">
+                <div class="face front">
+                  <?php sg_kit_top('front'); ?>
+                  <strong class="front-number" id="front-number">10</strong>
+                </div>
+                <div class="face back">
+                  <?php sg_kit_top('back'); ?>
+                  <span class="back-name" id="back-name">SHAK</span>
+                  <strong class="back-number" id="back-number">10</strong>
+                </div>
+              </div>
+              <div class="garment garment-bottom" id="garment-bottom">
+                <div class="face front"><?php sg_kit_bottom('front'); ?></div>
+                <div class="face back"><?php sg_kit_bottom('back'); ?></div>
+              </div>
+            </div>
+            <div class="kit-floor" aria-hidden="true"></div>
+            <p class="spin-hint">Drag to rotate</p>
+          </div>
         </div>
       </div>
     </section>
-    <script src="/js/design.js"></script>
     <?php
     sg_footer($content);
     return;
@@ -261,7 +308,7 @@ if ($slug === 'gallery') {
         <div class="gallery-grid">
           <?php foreach ($content['gallery'] ?? [] as $item): ?>
             <figure>
-              <img src="<?= sg_h(sg_asset_url($item['image'] ?? '', '/assets/logo.png')) ?>" alt="<?= sg_h($item['caption'] ?? '') ?>">
+              <img class="spin-image" src="<?= sg_h(sg_asset_url($item['image'] ?? '', '/assets/logo.png')) ?>" alt="<?= sg_h($item['caption'] ?? '') ?>">
               <figcaption><?= sg_h($item['caption'] ?? '') ?></figcaption>
             </figure>
           <?php endforeach; ?>
@@ -456,7 +503,7 @@ foreach (sg_products($content) as $product) {
             <?php sg_shop_sidebar($content, $product['slug']); ?>
             <div>
               <div class="product-hero">
-                <img src="<?= sg_h($image) ?>" alt="<?= sg_h($child['name']) ?>">
+                <img class="spin-image" src="<?= sg_h($image) ?>" alt="<?= sg_h($child['name']) ?>">
                 <div>
                   <p class="eyebrow">Custom uniforms</p>
                   <h1><?= sg_h($page['heading'] ?? $child['name']) ?></h1>
@@ -482,7 +529,7 @@ if ($page) {
     echo '<p class="eyebrow">' . sg_h($page['eyebrow'] ?? 'Shak Gears') . '</p>';
     echo '<h1>' . sg_h($page['heading'] ?? '') . '</h1>';
     if ($image !== '') {
-        echo '<img class="page-image" src="' . sg_h($image) . '" alt="">';
+        echo '<img class="page-image spin-image" src="' . sg_h($image) . '" alt="">';
     }
     echo sg_paragraphs((string) ($page['body'] ?? ''));
     echo '<p><a class="button" href="/quote/">Get team pricing</a></p>';

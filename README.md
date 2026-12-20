@@ -8,7 +8,7 @@ Website for Shak Gears Athletic Teamwear. Pages are rendered with PHP from edita
 php -S 127.0.0.1:8080 router.php
 ```
 
-Then open `http://127.0.0.1:8080`.
+Then open `http://127.0.0.1:8080`. Product images and the uniform designer can be rotated by dragging.
 
 ## Admin
 
