@@ -8,6 +8,27 @@ if (toggle && nav) {
   });
 }
 
+const canTilt =
+  window.matchMedia("(pointer: fine)").matches &&
+  !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+if (canTilt) {
+  document.querySelectorAll(".card, .hero-card, .panel:not(.product-panel), .step").forEach((element) => {
+    element.classList.add("tilt");
+
+    element.addEventListener("pointermove", (event) => {
+      const bounds = element.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+      const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+      element.style.transform = `perspective(900px) rotateX(${(-y * 10).toFixed(2)}deg) rotateY(${(x * 12).toFixed(2)}deg) translateY(-4px)`;
+    });
+
+    element.addEventListener("pointerleave", () => {
+      element.style.transform = "";
+    });
+  });
+}
+
 const form = document.querySelector("[data-quote-form]");
 const result = document.querySelector("[data-quote-result]");
 
