@@ -283,10 +283,12 @@ if ($slug === 'design') {
                   <span class="back-name" id="back-name">SHAK</span>
                   <strong class="back-number" id="back-number">10</strong>
                 </div>
+                <div class="face side"><?php sg_kit_side_top(); ?></div>
               </div>
               <div class="garment garment-bottom" id="garment-bottom">
                 <div class="face front"><?php sg_kit_bottom('front'); ?></div>
                 <div class="face back"><?php sg_kit_bottom('back'); ?></div>
+                <div class="face side"><?php sg_kit_side_bottom(); ?></div>
               </div>
             </div>
           </div>

@@ -355,6 +355,11 @@ textarea { min-height: 120px; }
   outline: none;
 }
 .kit-stage.dragging { cursor: grabbing; }
+.kit-stage { user-select: none; }
+.kit-stage .face.side { visibility: hidden; }
+.kit-stage[data-facing="side"] .face.side { visibility: visible; }
+.kit-stage[data-facing="side"] .face.front,
+.kit-stage[data-facing="side"] .face.back { visibility: hidden; }
 .kit-orbit {
   position: relative;
   width: 300px;
@@ -375,8 +380,18 @@ textarea { min-height: 120px; }
   transform-style: preserve-3d;
   backface-visibility: hidden;
 }
-.face.front { transform: translateZ(12px); }
-.face.back { transform: rotateY(180deg) translateZ(12px); }
+.face.front { transform: translateZ(16px); }
+.face.back { transform: rotateY(180deg) translateZ(16px); }
+.face.side { transform: rotateY(90deg) translateZ(152px); }
+.kit-panel { fill: var(--kit-trim, #e10613); }
+.kit-stage:not([data-design="classic"]) .kit-panel { display: none; }
+.kit-fold { fill: none; stroke: rgba(255, 255, 255, 0.22); stroke-width: 2.5; stroke-linecap: round; }
+.kit-neck { fill: #1a1f27; }
+.designer .kit-stage { width: min(560px, 100%); min-height: 620px; }
+.designer .kit-orbit { width: 340px; height: 520px; }
+.designer .garment { left: 18px; width: 304px; }
+.designer .garment-top { height: 340px; }
+.designer .garment-bottom { top: 318px; height: 190px; }
 .kit-svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .kit-svg .art { display: none; }
 .kit-fill { fill: var(--kit-body, #10243f); stroke: rgba(16, 36, 63, 0.28); stroke-width: 2; }
@@ -575,8 +590,9 @@ textarea { min-height: 120px; }
 .design-choice.active { border-color: var(--navy); box-shadow: 0 0 0 2px rgba(16, 36, 63, 0.15); }
 .design-thumb {
   width: 64px;
-  height: 74px;
+  height: 78px;
   border-radius: 8px;
+  clip-path: polygon(34% 6%, 66% 6%, 76% 16%, 96% 28%, 86% 42%, 74% 36%, 74% 94%, 26% 94%, 26% 36%, 14% 42%, 4% 28%, 24% 16%);
   background:
     linear-gradient(var(--thumb-trim, #e10613), var(--thumb-trim, #e10613)) 0 18px / 100% 8px no-repeat,
     var(--kit-body, #10243f);

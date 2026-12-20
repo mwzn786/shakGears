@@ -139,7 +139,7 @@ function rebuildDepth() {
 
 let rotation = null;
 if (stage && orbit && window.sgBindRotation) {
-  rotation = window.sgBindRotation(stage, orbit, { rotY: 0, rotX: 0, lockX: false });
+  rotation = window.sgBindRotation(stage, orbit, { rotY: -90, rotX: 4, lockX: false });
 }
 
 function showStatus(message) {
@@ -355,7 +355,7 @@ document.querySelectorAll("[data-rotate]").forEach((button) => {
 document.querySelectorAll("[data-kit-view]").forEach((button) => {
   button.addEventListener("click", () => {
     if (!rotation) return;
-    rotation.setRotation(0, 0);
+    rotation.setRotation(-90, 4);
     zoom = window.innerWidth <= 980 ? 0.82 : 1.35;
     customZoom = false;
     updatePreview();
@@ -409,7 +409,7 @@ if (reset) {
       logoName: "",
       logoSize: "32",
     });
-    if (rotation) rotation.setRotation(0, 0);
+    if (rotation) rotation.setRotation(-90, 4);
     zoom = window.innerWidth <= 980 ? 0.82 : 1.35;
     customZoom = false;
     updatePreview();
