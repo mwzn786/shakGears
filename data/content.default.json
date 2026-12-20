@@ -1,0 +1,496 @@
+{
+  "site": {
+    "logo": "assets/logo.png",
+    "phone": "",
+    "email": "",
+    "address": "",
+    "hours": "",
+    "footer_blurb": "Shak Gears makes custom athletic teamwear for teams, schools, clubs, and uniform dealers in the United States and Canada."
+  },
+  "home": {
+    "title": "Custom Sports Uniforms & Teamwear | Shak Gears",
+    "description": "Custom soccer, basketball, cricket, and baseball uniforms, plus tracksuits, running shorts, hoodies, and polo shirts for teams in the United States and Canada.",
+    "eyebrow": "Athletic teamwear",
+    "heading": "Custom uniforms and team apparel",
+    "lede": "Soccer, basketball, cricket, and baseball uniforms, with matching tracksuits, shorts, hoodies, and polos for teams in the United States and Canada.",
+    "hero_image": "assets/hero.svg",
+    "hero_alt": "Custom team uniforms from Shak Gears",
+    "products_heading": "Uniforms and team apparel",
+    "order_heading": "Full team uniforms and matching gear",
+    "order_text": "Start with the game uniform, then add warm-up pieces for travel, training, and staff. Every order can carry team colors, logos, names, and numbers.\n\nPricing, minimums, and timing are confirmed on the quote. Use the form to send the roster details you already have.",
+    "values": [
+      {
+        "title": "Custom colors and logos",
+        "text": "Team colors, crests, names, and numbers can be included on the order."
+      },
+      {
+        "title": "Game kits and warm-ups",
+        "text": "Quote uniforms together with tracksuits, hoodies, shorts, and polos."
+      },
+      {
+        "title": "Teams, schools, and clubs",
+        "text": "Direct orders for coaches, managers, athletic directors, and club programs."
+      },
+      {
+        "title": "Dealer orders",
+        "text": "Uniform dealers can request manufacturing support for the teams they serve."
+      }
+    ]
+  },
+  "products": [
+    {
+      "slug": "soccer-uniforms",
+      "name": "Soccer uniforms",
+      "title": "Custom Soccer Uniforms | Shak Gears",
+      "summary": "Custom soccer jerseys and kits for clubs, schools, and leagues.",
+      "image": "assets/kits/soccer-uniforms.svg",
+      "body": "Soccer kits can include the jersey, shorts, and matching warm-up pieces. Designs can carry club colors, a crest, sponsor marks, player names, and numbers.\n\nOrders can be customized around the team. Youth and adult sizing needs should be listed on the roster. Official garment measurements are confirmed with the quote, because a published chart has not been supplied yet.\n\n- Club and school kits\n- Home and alternate colorways\n- Matching shorts and warm-up apparel",
+      "children": [
+        {
+          "slug": "products/soccer-uniforms/clubs",
+          "name": "Club soccer uniforms"
+        },
+        {
+          "slug": "products/soccer-uniforms/schools",
+          "name": "School soccer uniforms"
+        }
+      ]
+    },
+    {
+      "slug": "basketball-uniforms",
+      "name": "Basketball uniforms",
+      "title": "Custom Basketball Uniforms | Shak Gears",
+      "summary": "Custom basketball uniforms for youth leagues, schools, clubs, and adult teams.",
+      "image": "assets/kits/basketball-uniforms.svg",
+      "body": "Basketball uniforms can include jerseys and shorts in team colors, with names, numbers, and logos. Matching hoodies, polos, and warm-up pieces can be added for travel and staff.\n\nTell us whether the order is for youth, high school, club, or adult players so the roster can be collected clearly.\n\n- Youth and adult team orders\n- Names, numbers, and logos\n- Matching warm-up apparel",
+      "children": [
+        {
+          "slug": "products/basketball-uniforms/youth",
+          "name": "Youth basketball uniforms"
+        },
+        {
+          "slug": "products/basketball-uniforms/high-school",
+          "name": "High school basketball uniforms"
+        },
+        {
+          "slug": "products/basketball-uniforms/adult",
+          "name": "Adult basketball uniforms"
+        }
+      ]
+    },
+    {
+      "slug": "cricket-uniforms",
+      "name": "Cricket uniforms",
+      "title": "Custom Cricket Uniforms | Shak Gears",
+      "summary": "Custom cricket uniforms for clubs, schools, and match-day teams.",
+      "image": "assets/kits/cricket-uniforms.svg",
+      "body": "Cricket uniforms can be built around club colors, crest, player names, and numbers. Matching training apparel can be added for the same roster.\n\nShare the kit pieces you need and any color rules from the league. Sizing is collected on the roster and confirmed with the quote.",
+      "children": [
+        {
+          "slug": "products/cricket-uniforms/clubs",
+          "name": "Club cricket uniforms"
+        },
+        {
+          "slug": "products/cricket-uniforms/schools",
+          "name": "School cricket uniforms"
+        }
+      ]
+    },
+    {
+      "slug": "baseball-uniforms",
+      "name": "Baseball uniforms",
+      "title": "Custom Baseball Uniforms | Shak Gears",
+      "summary": "Custom baseball uniforms for travel teams, youth leagues, and high school programs.",
+      "image": "assets/kits/baseball-uniforms.svg",
+      "body": "Baseball uniforms can include jerseys and pants in team colors, with names, numbers, and logos. Coaches and staff can be quoted for polos or hoodies in the same order.\n\nList youth or adult sizing on the roster. Measurements are confirmed with the quote.",
+      "children": [
+        {
+          "slug": "products/baseball-uniforms/youth",
+          "name": "Youth baseball uniforms"
+        },
+        {
+          "slug": "products/baseball-uniforms/travel",
+          "name": "Travel baseball uniforms"
+        },
+        {
+          "slug": "products/baseball-uniforms/high-school",
+          "name": "High school baseball uniforms"
+        }
+      ]
+    },
+    {
+      "slug": "tracksuits",
+      "name": "Tracksuits",
+      "title": "Custom Tracksuits | Shak Gears",
+      "summary": "Custom tracksuits for warm-ups, travel, and team presentation.",
+      "image": "assets/kits/tracksuits.svg",
+      "body": "Tracksuits give a team one look for arrival, warm-ups, and travel. Jackets and pants can carry the team name, logo, and colors.\n\nInclude the roster and whether the order is for players, coaches, or both.",
+      "children": []
+    },
+    {
+      "slug": "running-shorts",
+      "name": "Running shorts",
+      "title": "Custom Running Shorts | Shak Gears",
+      "summary": "Custom running shorts for training groups, teams, and events.",
+      "image": "assets/kits/running-shorts.svg",
+      "body": "Running shorts can be customized with team colors, logos, and names. They can be quoted on their own or with jerseys and warm-up apparel.",
+      "children": []
+    },
+    {
+      "slug": "hoodies",
+      "name": "Hoodies",
+      "title": "Custom Team Hoodies | Shak Gears",
+      "summary": "Custom team hoodies for athletes, coaches, and supporters.",
+      "image": "assets/kits/hoodies.svg",
+      "body": "Hoodies are useful for travel, warm-ups, and sideline wear. Add the team name, logo, and colors, and say whether the order is for players, staff, or supporters.",
+      "children": []
+    },
+    {
+      "slug": "polo-shirts",
+      "name": "Polo shirts",
+      "title": "Custom Polo Shirts | Shak Gears",
+      "summary": "Custom polo shirts for coaches, staff, and team presentation.",
+      "image": "assets/kits/polo-shirts.svg",
+      "body": "Polo shirts work for coaches, staff, and event presentation. They can carry a logo and team colors and can be quoted with the game uniforms.",
+      "children": []
+    }
+  ],
+  "pages": {
+    "about": {
+      "title": "About Shak Gears | Athletic Teamwear",
+      "description": "Shak Gears supplies custom uniforms and team apparel in the United States and Canada.",
+      "eyebrow": "Shak Gears",
+      "heading": "Custom teamwear for the United States and Canada",
+      "body": "Shak Gears Athletic Teamwear works with teams, schools, clubs, and uniform dealers. The product range is soccer, basketball, cricket, and baseball uniforms, plus tracksuits, running shorts, hoodies, and polo shirts.\n\nOrders can be customized with team colors, logos, names, numbers, and a design built around the team. Pricing, minimums, and production timing are confirmed on the quote.\n\nThe sales focus is direct work with coaches, team managers, club owners, athletic directors, and league administrators, plus dealers who need a manufacturing partner.",
+      "image": ""
+    },
+    "custom-uniforms": {
+      "title": "Custom Uniforms | Shak Gears",
+      "description": "Custom uniforms with team colors, logos, names, and numbers.",
+      "eyebrow": "Shak Gears",
+      "heading": "Custom uniforms built around the team",
+      "body": "A custom order starts with the sport, roster, colors, and artwork you already have. Shak Gears can work from your design or from a brief that describes the look you want.\n\nNames, numbers, and logos are reviewed before production details are confirmed on the quote.",
+      "image": ""
+    },
+    "sublimated-uniforms": {
+      "title": "Sublimated Uniforms | Shak Gears",
+      "description": "Sublimated team uniforms with colors and graphics built into the design.",
+      "eyebrow": "Shak Gears",
+      "heading": "Sublimated uniforms",
+      "body": "Sublimation is used when the design needs full-color graphics, patterns, and team marks across the garment. Share the sport, colors, and artwork, and the quote can cover the pieces on the roster.",
+      "image": ""
+    },
+    "sublimated": {
+      "title": "Sublimated Teamwear | Shak Gears",
+      "description": "Sublimated uniforms and apparel for teams in the United States and Canada.",
+      "eyebrow": "Shak Gears",
+      "heading": "Sublimated teamwear",
+      "body": "Use this page to start a sublimated order for soccer, basketball, cricket, or baseball, or for matching warm-up apparel. The quote confirms the pieces, colors, and roster details.",
+      "image": ""
+    },
+    "warm-ups": {
+      "title": "Warm-Up Gear | Shak Gears",
+      "description": "Tracksuits, hoodies, and team apparel for warm-ups and travel.",
+      "eyebrow": "Shak Gears",
+      "heading": "Warm-up gear",
+      "body": "Matching warm-up apparel can be quoted with game uniforms or on its own. The current range includes tracksuits, hoodies, running shorts, and polo shirts.\n\n- Tracksuits for travel and team arrival\n- Hoodies for players, coaches, and supporters\n- Polo shirts for staff and presentation",
+      "image": ""
+    },
+    "team-packages": {
+      "title": "Team Packages | Shak Gears",
+      "description": "Quote game uniforms together with matching team apparel.",
+      "eyebrow": "Shak Gears",
+      "heading": "Team packages",
+      "body": "A team package is a quote that groups game uniforms with matching pieces such as tracksuits, hoodies, shorts, or polos. List every item and the roster so the order can be reviewed together.",
+      "image": ""
+    },
+    "schools-clubs": {
+      "title": "Schools and Clubs | Shak Gears",
+      "description": "Custom uniforms for school programs, clubs, and leagues.",
+      "eyebrow": "Shak Gears",
+      "heading": "Uniforms for schools, clubs, and leagues",
+      "body": "School and club orders usually need a roster, team colors, and a clear list of youth or adult sizes. Athletic directors, coaches, and club managers can send those details with the quote request.",
+      "image": ""
+    },
+    "dealers": {
+      "title": "Uniform Dealers | Shak Gears",
+      "description": "Manufacturing support for uniform dealers in the United States and Canada.",
+      "eyebrow": "Shak Gears",
+      "heading": "Dealer partnerships",
+      "body": "Uniform dealers can request teamwear for the programs they serve. Send the product, quantity, colors, and any artwork so the order can be quoted.",
+      "image": ""
+    },
+    "usa-canada": {
+      "title": "United States and Canada | Shak Gears",
+      "description": "Custom teamwear for teams and dealers in the United States and Canada.",
+      "eyebrow": "Shak Gears",
+      "heading": "Serving the United States and Canada",
+      "body": "Shak Gears supplies custom athletic teamwear in the United States and Canada. Early geographic focus includes Texas, Florida, California, New York, Illinois, Georgia, Ontario, and British Columbia.\n\nCity-specific sales pages are not published. Include the ship-to country on the quote.",
+      "image": ""
+    },
+    "how-to-order": {
+      "title": "How to Order | Shak Gears",
+      "description": "How to request custom uniforms and team apparel from Shak Gears.",
+      "eyebrow": "Shak Gears",
+      "heading": "How to order",
+      "body": "1. Send the sport or product, organization name, country, and approximate quantity.\n2. Add colors, logo files, names, numbers, and any design notes.\n3. Review the quote and roster details before the order is confirmed.\n4. Production timing is confirmed with the quote.\n\nUse the quote form to start. Pricing and timing are confirmed after the request is reviewed.",
+      "image": ""
+    },
+    "catalogs": {
+      "title": "Sports Catalogs | Shak Gears",
+      "description": "Product catalogs for Shak Gears uniforms and team apparel.",
+      "eyebrow": "Shak Gears",
+      "heading": "Sports catalogs",
+      "body": "Use the product pages to review the current range and request pricing. Catalog files can be added when they are ready.\n\nCurrent product lines: soccer uniforms, basketball uniforms, cricket uniforms, baseball uniforms, tracksuits, running shorts, hoodies, and polo shirts.",
+      "image": ""
+    },
+    "gallery": {
+      "title": "Uniform Gallery | Shak Gears",
+      "description": "Gallery of Shak Gears uniforms and team apparel.",
+      "eyebrow": "Shak Gears",
+      "heading": "Uniform gallery",
+      "body": "Catalog drawings show the current product range. Team photos can replace these images later.",
+      "image": ""
+    },
+    "resources": {
+      "title": "Guides | Shak Gears",
+      "description": "Guides for ordering custom team uniforms.",
+      "eyebrow": "Shak Gears",
+      "heading": "Guides for coaches and team managers",
+      "body": "Short guides for preparing a roster, collecting colors, and requesting a quote.",
+      "image": ""
+    },
+    "faq": {
+      "title": "FAQ | Shak Gears",
+      "description": "Answers about custom uniforms, sizing, quotes, and team orders.",
+      "eyebrow": "Shak Gears",
+      "heading": "Frequently asked questions",
+      "body": "Answers about ordering custom teamwear from Shak Gears.",
+      "image": ""
+    },
+    "testimonials": {
+      "title": "Testimonials | Shak Gears",
+      "description": "Team reviews for Shak Gears.",
+      "eyebrow": "Shak Gears",
+      "heading": "Testimonials",
+      "body": "Team reviews will be published here when they are available.",
+      "image": ""
+    },
+    "size-charts": {
+      "title": "Size Charts | Shak Gears",
+      "description": "How sizing is collected for custom Shak Gears orders.",
+      "eyebrow": "Shak Gears",
+      "heading": "Size charts",
+      "body": "Official garment measurements are confirmed with the quote. Collect each player size on the roster. Sport notes are listed below.",
+      "image": ""
+    },
+    "contact": {
+      "title": "Contact Shak Gears",
+      "description": "Contact Shak Gears about custom uniforms and team apparel.",
+      "eyebrow": "Shak Gears",
+      "heading": "Contact Shak Gears",
+      "body": "Send a quote request with the team, product, and artwork notes. Pricing is confirmed after the request is reviewed.",
+      "image": ""
+    },
+    "quote": {
+      "title": "Get a Quote | Shak Gears",
+      "description": "Request team pricing for custom uniforms and apparel.",
+      "eyebrow": "Shak Gears",
+      "heading": "Customize and quote",
+      "body": "Tell us the organization, country, product, and quantity. Add colors, names, numbers, and artwork if you have them.",
+      "image": ""
+    },
+    "shop": {
+      "title": "Shop | Shak Gears",
+      "description": "Shop custom uniforms and team apparel.",
+      "eyebrow": "Shak Gears",
+      "heading": "Shop",
+      "body": "Browse the current product range.",
+      "image": ""
+    },
+    "products/soccer-uniforms/clubs": {
+      "title": "Club soccer uniforms | Shak Gears",
+      "description": "Custom soccer kits for clubs.",
+      "eyebrow": "Custom uniforms",
+      "heading": "Club soccer uniforms",
+      "body": "Custom soccer kits for clubs.\n\nSend the roster, colors, logo, names, and numbers with the quote. Sizing details are confirmed before production.",
+      "image": ""
+    },
+    "products/soccer-uniforms/schools": {
+      "title": "School soccer uniforms | Shak Gears",
+      "description": "Custom soccer kits for school programs.",
+      "eyebrow": "Custom uniforms",
+      "heading": "School soccer uniforms",
+      "body": "Custom soccer kits for school programs.\n\nSend the roster, colors, logo, names, and numbers with the quote. Sizing details are confirmed before production.",
+      "image": ""
+    },
+    "products/basketball-uniforms/youth": {
+      "title": "Youth basketball uniforms | Shak Gears",
+      "description": "Custom basketball uniforms for youth teams.",
+      "eyebrow": "Custom uniforms",
+      "heading": "Youth basketball uniforms",
+      "body": "Custom basketball uniforms for youth teams.\n\nSend the roster, colors, logo, names, and numbers with the quote. Sizing details are confirmed before production.",
+      "image": ""
+    },
+    "products/basketball-uniforms/high-school": {
+      "title": "High school basketball uniforms | Shak Gears",
+      "description": "Custom basketball uniforms for high school programs.",
+      "eyebrow": "Custom uniforms",
+      "heading": "High school basketball uniforms",
+      "body": "Custom basketball uniforms for high school programs.\n\nSend the roster, colors, logo, names, and numbers with the quote. Sizing details are confirmed before production.",
+      "image": ""
+    },
+    "products/basketball-uniforms/adult": {
+      "title": "Adult basketball uniforms | Shak Gears",
+      "description": "Custom basketball uniforms for adult teams and leagues.",
+      "eyebrow": "Custom uniforms",
+      "heading": "Adult basketball uniforms",
+      "body": "Custom basketball uniforms for adult teams and leagues.\n\nSend the roster, colors, logo, names, and numbers with the quote. Sizing details are confirmed before production.",
+      "image": ""
+    },
+    "products/cricket-uniforms/clubs": {
+      "title": "Club cricket uniforms | Shak Gears",
+      "description": "Custom cricket uniforms for clubs.",
+      "eyebrow": "Custom uniforms",
+      "heading": "Club cricket uniforms",
+      "body": "Custom cricket uniforms for clubs.\n\nSend the roster, colors, logo, names, and numbers with the quote. Sizing details are confirmed before production.",
+      "image": ""
+    },
+    "products/cricket-uniforms/schools": {
+      "title": "School cricket uniforms | Shak Gears",
+      "description": "Custom cricket uniforms for school programs.",
+      "eyebrow": "Custom uniforms",
+      "heading": "School cricket uniforms",
+      "body": "Custom cricket uniforms for school programs.\n\nSend the roster, colors, logo, names, and numbers with the quote. Sizing details are confirmed before production.",
+      "image": ""
+    },
+    "products/baseball-uniforms/youth": {
+      "title": "Youth baseball uniforms | Shak Gears",
+      "description": "Custom baseball uniforms for youth leagues.",
+      "eyebrow": "Custom uniforms",
+      "heading": "Youth baseball uniforms",
+      "body": "Custom baseball uniforms for youth leagues.\n\nSend the roster, colors, logo, names, and numbers with the quote. Sizing details are confirmed before production.",
+      "image": ""
+    },
+    "products/baseball-uniforms/travel": {
+      "title": "Travel baseball uniforms | Shak Gears",
+      "description": "Custom baseball uniforms for travel teams.",
+      "eyebrow": "Custom uniforms",
+      "heading": "Travel baseball uniforms",
+      "body": "Custom baseball uniforms for travel teams.\n\nSend the roster, colors, logo, names, and numbers with the quote. Sizing details are confirmed before production.",
+      "image": ""
+    },
+    "products/baseball-uniforms/high-school": {
+      "title": "High school baseball uniforms | Shak Gears",
+      "description": "Custom baseball uniforms for high school programs.",
+      "eyebrow": "Custom uniforms",
+      "heading": "High school baseball uniforms",
+      "body": "Custom baseball uniforms for high school programs.\n\nSend the roster, colors, logo, names, and numbers with the quote. Sizing details are confirmed before production.",
+      "image": ""
+    }
+  },
+  "gallery": [
+    {
+      "image": "assets/kits/soccer-uniforms.svg",
+      "caption": "Soccer uniforms"
+    },
+    {
+      "image": "assets/kits/basketball-uniforms.svg",
+      "caption": "Basketball uniforms"
+    },
+    {
+      "image": "assets/kits/cricket-uniforms.svg",
+      "caption": "Cricket uniforms"
+    },
+    {
+      "image": "assets/kits/baseball-uniforms.svg",
+      "caption": "Baseball uniforms"
+    },
+    {
+      "image": "assets/kits/tracksuits.svg",
+      "caption": "Tracksuits"
+    },
+    {
+      "image": "assets/kits/hoodies.svg",
+      "caption": "Hoodies"
+    }
+  ],
+  "faqs": [
+    {
+      "group": "Ordering",
+      "question": "How do I request pricing?",
+      "answer": "Use the quote form and include the organization, country, product, and quantity. Colors, logos, names, and numbers can be added in the notes."
+    },
+    {
+      "group": "Ordering",
+      "question": "Can dealers place orders?",
+      "answer": "Yes. Dealers can request teamwear for the programs they serve. Include the product, quantity, and artwork with the request."
+    },
+    {
+      "group": "Customization",
+      "question": "What can be customized?",
+      "answer": "Orders can include team colors, logos, player names, numbers, and a design built around the team."
+    },
+    {
+      "group": "Sizing",
+      "question": "Where are the size measurements?",
+      "answer": "A public phone number and email are not listed yet. Use the quote form to send the team and product details."
+    },
+    {
+      "group": "Sizing",
+      "question": "Do you outfit youth and adult teams?",
+      "answer": "Yes. Say whether the roster is youth, adult, or both so the quote can be prepared clearly."
+    },
+    {
+      "group": "Delivery",
+      "question": "How long does production take?",
+      "answer": "Production timing is confirmed with the quote. A standard turnaround has not been published on the site."
+    },
+    {
+      "group": "Contact",
+      "question": "Where is the phone number?",
+      "answer": "A public phone number and email are not listed yet. Use the quote form to send the team and product details."
+    }
+  ],
+  "testimonials": [],
+  "size_charts": [
+    {
+      "slug": "basketball",
+      "name": "Basketball",
+      "body": "List youth or adult sizes on the roster. Measurements are confirmed with the quote.",
+      "image": ""
+    },
+    {
+      "slug": "soccer",
+      "name": "Soccer",
+      "body": "Collect jersey and short sizes for each player. Measurements are confirmed with the quote.",
+      "image": ""
+    },
+    {
+      "slug": "cricket",
+      "name": "Cricket",
+      "body": "Note the kit pieces and each player's size. Measurements are confirmed with the quote.",
+      "image": ""
+    },
+    {
+      "slug": "baseball",
+      "name": "Baseball",
+      "body": "Collect jersey and pant sizes on the roster. Measurements are confirmed with the quote.",
+      "image": ""
+    }
+  ],
+  "posts": [
+    {
+      "slug": "ordering-team-uniforms",
+      "title": "How to prepare a team uniform order",
+      "summary": "What to collect before requesting a quote.",
+      "body": "Start with the sport, the number of players, and whether the roster is youth or adult.\n\nThen gather team colors, logo files, names, and numbers. If coaches or staff need polos or hoodies, add those quantities separately.\n\nSend the details through the quote form. Pricing and timing are confirmed after the request is reviewed."
+    },
+    {
+      "slug": "sublimated-teamwear",
+      "title": "What to include in a sublimated uniform brief",
+      "summary": "Colors, artwork, and roster notes for a sublimated order.",
+      "body": "A sublimated order works best when the colors and artwork are clear. Include the main color, trim color, and any pattern notes.\n\nAttach logo files if you have them. If the design is still open, describe the look and use the design preview as a starting point.\n\nFinal artwork is confirmed with the quote before production."
+    }
+  ]
+}
