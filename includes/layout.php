@@ -31,7 +31,7 @@ function sg_header(array $content, string $title, string $description, string $c
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css?v=15">
+  <link rel="stylesheet" href="/css/styles.css?v=20">
   <script type="application/ld+json"><?= json_encode([
       '@context' => 'https://schema.org',
       '@type' => 'Organization',
@@ -164,7 +164,7 @@ function sg_footer(array $content): void
   <script src="/js/viewer3d.js?v=4"></script>
   <script src="/js/main.js"></script>
   <?php if (str_contains((string) ($_SERVER['SCRIPT_NAME'] ?? ''), '/design/')): ?>
-    <script src="/js/design.js?v=5"></script>
+    <script src="/js/design.js?v=8"></script>
   <?php endif; ?>
 </body>
 </html>

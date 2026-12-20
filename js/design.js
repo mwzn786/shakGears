@@ -24,8 +24,14 @@ const undoButton = document.querySelector("#design-undo");
 const saveButton = document.querySelector("#design-save");
 const status = document.querySelector("#design-status");
 const bottomField = document.querySelector(".bottom-field");
+const designer = document.querySelector("#designer");
+const productName = document.querySelector("#designer-product-name");
+const emptyPreview = document.querySelector("#designer-empty");
+const continueDesign = document.querySelector("#design-continue");
+const continueDraft = document.querySelector("#design-continue-draft");
 const initialProduct = product ? product.value : "";
 const draftKey = "shak-design-draft";
+let step = designer ? designer.dataset.step || "product" : "product";
 
 const kinds = {
   "soccer-uniforms": "soccer",
@@ -142,8 +148,38 @@ function showStatus(message) {
   status.textContent = message;
 }
 
+function setStep(next) {
+  step = next;
+  if (designer) designer.dataset.step = next;
+  document.querySelectorAll(".designer-step").forEach((panel) => {
+    panel.hidden = panel.dataset.step !== next;
+  });
+  document.querySelectorAll("[data-step-label]").forEach((label) => {
+    label.classList.toggle("active", label.dataset.stepLabel === next);
+    label.classList.toggle("done", ["product", "design", "customize"].indexOf(label.dataset.stepLabel) < ["product", "design", "customize"].indexOf(next));
+  });
+  const ready = Boolean(product && product.value);
+  if (emptyPreview) emptyPreview.hidden = ready;
+  if (stage) stage.hidden = !ready;
+  document.querySelectorAll(".designer-tools").forEach((tools) => {
+    tools.hidden = !ready;
+  });
+  if (productName) {
+    productName.textContent = ready ? product.options[product.selectedIndex].text : "Choose a product to begin.";
+  }
+  document.querySelectorAll(".product-choice").forEach((button) => {
+    button.classList.toggle("active", button.dataset.product === product.value);
+  });
+  const actions = document.querySelector(".designer-actions");
+  if (actions) actions.hidden = next !== "customize";
+}
+
 function updatePreview() {
-  if (!stage) return;
+  if (!stage || !product) return;
+  if (!product.value) {
+    setStep(step);
+    return;
+  }
   stage.dataset.kind = kinds[product.value] || "soccer";
   stage.dataset.bottom = pants.has(product.value) ? "pants" : "shorts";
   stage.dataset.design = design;
@@ -181,7 +217,7 @@ function updatePreview() {
   document.querySelector("#swatch-trim").style.background = trim.value;
   document.querySelector("#swatch-collar").style.background = collar.value;
   document.querySelector("#swatch-bottom").style.background = bottom.value;
-  document.querySelectorAll("[data-design]").forEach((button) => {
+  document.querySelectorAll(".design-choice[data-design]").forEach((button) => {
     button.classList.toggle("active", button.dataset.design === design);
   });
   const notes = [
@@ -190,7 +226,7 @@ function updatePreview() {
     `Main ${body.value}`,
     `Second ${trim.value}`,
     `Collar ${collar.value}`,
-    `Shorts or pants ${bottom.value}`,
+    ...(noBottom.has(product.value) ? [] : [`Shorts or pants ${bottom.value}`]),
     `Name ${label}`,
     `Number ${digits}`,
     `Font ${font.options[font.selectedIndex].text}`,
@@ -213,11 +249,33 @@ document.querySelectorAll("[data-tab]").forEach((button) => {
   });
 });
 
-document.querySelectorAll("[data-design]").forEach((button) => {
+document.querySelectorAll("[data-product]").forEach((button) => {
+  button.addEventListener("click", () => {
+    remember();
+    product.value = button.dataset.product;
+    setStep("design");
+    updatePreview();
+  });
+});
+
+document.querySelectorAll(".design-choice[data-design]").forEach((button) => {
   button.addEventListener("click", () => {
     remember();
     design = button.dataset.design;
     updatePreview();
+  });
+});
+
+if (continueDesign) {
+  continueDesign.addEventListener("click", () => {
+    if (!product.value) return;
+    setStep("customize");
+  });
+}
+
+document.querySelectorAll("[data-goto]").forEach((button) => {
+  button.addEventListener("click", () => {
+    setStep(button.dataset.goto);
   });
 });
 
@@ -333,7 +391,7 @@ if (reset) {
   reset.addEventListener("click", () => {
     remember();
     applyState({
-      product: initialProduct,
+      product: "",
       design: "classic",
       body: "#10243f",
       trim: "#e10613",
@@ -355,14 +413,30 @@ if (reset) {
     zoom = window.innerWidth <= 980 ? 0.82 : 1.35;
     customZoom = false;
     updatePreview();
+    setStep("product");
     showStatus("Designer reset.");
   });
 }
 
-try {
-  const saved = JSON.parse(localStorage.getItem(draftKey) || "null");
-  if (saved && saved.product) applyState(saved);
-  else updatePreview();
-} catch (error) {
-  updatePreview();
+if (continueDraft) {
+  continueDraft.addEventListener("click", () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(draftKey) || "null");
+      if (!saved || !saved.product) return;
+      applyState(saved);
+      setStep("customize");
+      showStatus("Saved draft restored.");
+    } catch (error) {
+      showStatus("The saved draft could not be opened.");
+    }
+  });
+  try {
+    const saved = JSON.parse(localStorage.getItem(draftKey) || "null");
+    continueDraft.hidden = !(saved && saved.product);
+  } catch (error) {
+    continueDraft.hidden = true;
+  }
 }
+
+setStep(step);
+updatePreview();

@@ -473,7 +473,77 @@ textarea { min-height: 120px; }
   top: 0;
 }
 .designer-head h1 { font-size: 32px; }
-.designer-head p { color: var(--muted); font-size: 14px; }
+.designer-head p, .designer-step p { color: var(--muted); font-size: 14px; }
+.designer-steps {
+  display: flex;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.designer-steps li {
+  flex: 1;
+  border-radius: 999px;
+  background: #f2f3f5;
+  padding: 6px 8px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.designer-steps li.active { background: #141414; color: white; }
+.designer-steps li.done { background: #e7eef6; color: var(--navy); }
+.designer-step h2 { margin: 0 0 8px; font-size: 24px; }
+.product-choices {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.product-choice {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 12px;
+  padding: 8px;
+  cursor: pointer;
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  font-weight: 600;
+  font-size: 13px;
+}
+.product-choice { overflow: hidden; }
+.product-preview {
+  width: 78px;
+  height: 92px;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  overflow: hidden;
+  pointer-events: none;
+}
+.product-preview .kit-top-art { width: 56px; height: auto; display: block; }
+.product-preview .kit-bottom-art { width: 48px; height: auto; display: block; margin-top: -2px; }
+.product-preview .art { display: none; }
+.product-preview[data-kind="soccer"] .art-jersey,
+.product-preview[data-kind="basketball"] .art-tank,
+.product-preview[data-kind="cricket"] .art-cricket,
+.product-preview[data-kind="baseball"] .art-baseball,
+.product-preview[data-kind="tracksuit"] .art-jacket,
+.product-preview[data-kind="hoodie"] .art-hoodie,
+.product-preview[data-kind="polo"] .art-polo { display: inline; }
+.product-preview[data-bottom="shorts"] .art-shorts,
+.product-preview[data-bottom="pants"] .art-pants { display: inline; }
+.product-preview .pattern { display: none; }
+.product-choice.active { border-color: var(--navy); box-shadow: 0 0 0 2px rgba(16, 36, 63, 0.15); }
+.step-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.designer-empty {
+  margin: 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+.designer[data-step="product"] .designer-stage > .kit-stage,
+.designer[data-step="product"] .designer-tools { display: none; }
+.kit-stage[hidden], .designer-tools[hidden], .designer-actions[hidden], .designer-empty[hidden] { display: none; }
 .designer-pane { padding-bottom: 96px; }
 .designer-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
 .designer-tabs button {
@@ -573,8 +643,6 @@ textarea { min-height: 120px; }
   flex-wrap: wrap;
   gap: 8px;
   margin-top: auto;
-  position: sticky;
-  bottom: 0;
   background: white;
   padding-top: 10px;
 }
@@ -673,6 +741,7 @@ textarea { min-height: 120px; }
   .design-layout .design-preview { order: -1; }
   .designer { grid-template-columns: 1fr; }
   .designer-stage { min-height: 460px; overflow: hidden; }
+  .designer[data-step="product"] .designer-stage { display: none; }
   .designer-panel { max-height: none; position: static; }
   .designer-panel { border-left: 0; border-top: 1px solid var(--line); }
   .designer-tools { left: 10px; }
