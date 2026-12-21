@@ -17,6 +17,10 @@ const logoClear = document.querySelector("#design-logo-clear");
 const logoImage = document.querySelector("#kit-logo");
 const stage = document.querySelector("#kit-stage");
 const orbit = document.querySelector("#kit-orbit");
+const kitCanvas = document.querySelector("#kit-body");
+let kitRotY = -90;
+let kitRotX = 4;
+let logoBitmap = null;
 const zoomBox = document.querySelector("#kit-zoom");
 const quote = document.querySelector("#design-quote");
 const reset = document.querySelector("#design-reset");
@@ -110,14 +114,46 @@ function applyState(state) {
   showFront.checked = state.showFront;
   showBackName.checked = state.showBackName;
   showBackNumber.checked = state.showBackNumber;
-  logoData = state.logoData || "";
-  logoName = state.logoName || "";
-  logoSize.value = state.logoSize || "32";
+      logoData = state.logoData || "";
+      logoName = state.logoName || "";
+      logoBitmap = null;
+      if (logoData) {
+        logoBitmap = new Image();
+        logoBitmap.onload = () => drawKit();
+        logoBitmap.src = logoData;
+      }
+      logoSize.value = state.logoSize || "32";
   applying = false;
   updatePreview();
 }
 
+function drawKit() {
+  if (!kitCanvas || !window.sgDrawKitBody || !stage) return;
+  window.sgDrawKitBody(kitCanvas, {
+    kind: stage.dataset.kind || "soccer",
+    design,
+    bottom: stage.dataset.bottom || "shorts",
+    body: body.value,
+    trim: trim.value,
+    collar: collar.value,
+    bottomColor: bottom.value,
+    ink: textColor.value || contrastInk(body.value),
+    font: font.value,
+    numberSize: textSize.value,
+    logoSize: logoSize.value,
+    number: number.value || "10",
+    team: team.value || "TEAM",
+    showFront: showFront.checked,
+    showBackName: showBackName.checked,
+    showBackNumber: showBackNumber.checked,
+    logo: logoBitmap,
+    rotY: kitRotY,
+    rotX: kitRotX,
+  });
+}
+
 function rebuildDepth() {
+  if (kitCanvas) return;
   if (!stage) return;
   stage.querySelectorAll(".kit-stack").forEach((stack) => stack.remove());
   stage.querySelectorAll(".garment").forEach((garment) => {
@@ -139,7 +175,17 @@ function rebuildDepth() {
 
 let rotation = null;
 if (stage && orbit && window.sgBindRotation) {
-  rotation = window.sgBindRotation(stage, orbit, { rotY: -90, rotX: 4, lockX: false });
+  rotation = window.sgBindRotation(stage, orbit, {
+    rotY: -90,
+    rotX: 4,
+    lockX: false,
+    transform: false,
+    onRotate(nextY, nextX) {
+      kitRotY = nextY;
+      kitRotX = nextX;
+      drawKit();
+    },
+  });
 }
 
 function showStatus(message) {
@@ -234,6 +280,7 @@ function updatePreview() {
   ].join(". ");
   quote.href = `/quote/?product=${encodeURIComponent(product.value)}&notes=${encodeURIComponent(notes)}`;
   rebuildDepth();
+  drawKit();
 }
 
 document.querySelectorAll("[data-tab]").forEach((button) => {
@@ -320,6 +367,9 @@ if (logoInput) {
       remember();
       logoData = String(reader.result || "");
       logoName = file.name;
+      logoBitmap = new Image();
+      logoBitmap.onload = () => drawKit();
+      logoBitmap.src = logoData;
       updatePreview();
     };
     reader.readAsDataURL(file);
@@ -331,6 +381,7 @@ if (logoClear) {
     remember();
     logoData = "";
     logoName = "";
+    logoBitmap = null;
     if (logoInput) logoInput.value = "";
     updatePreview();
   });
@@ -363,9 +414,11 @@ document.querySelectorAll("[data-kit-view]").forEach((button) => {
 });
 
 window.addEventListener("resize", () => {
-  if (customZoom) return;
-  zoom = window.innerWidth <= 980 ? 0.82 : 1.35;
-  if (zoomBox) zoomBox.style.transform = `scale(${zoom})`;
+  if (!customZoom) {
+    zoom = window.innerWidth <= 980 ? 0.82 : 1.35;
+    if (zoomBox) zoomBox.style.transform = `scale(${zoom})`;
+  }
+  drawKit();
 });
 
 if (undoButton) {

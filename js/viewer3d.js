@@ -14,11 +14,14 @@
     let baseX = 0;
 
     function apply() {
-      target.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+      if (options.transform !== false) {
+        target.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+      }
       stage.dataset.rotY = String(Math.round(rotY));
       const facing = ((rotY % 360) + 360) % 360;
       stage.dataset.facing = (facing > 50 && facing < 130) || (facing > 230 && facing < 310) ? "side" : "flat";
       stage.style.setProperty("--tilt", String(Math.abs(Math.sin((rotY * Math.PI) / 180)).toFixed(3)));
+      if (options.onRotate) options.onRotate(rotY, rotX);
     }
 
     function setRotation(nextY, nextX) {

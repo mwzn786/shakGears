@@ -272,6 +272,7 @@ if ($slug === 'design') {
         <div class="kit-stage" id="kit-stage" data-kind="soccer" data-bottom="shorts" data-design="classic" tabindex="0" aria-label="3D uniform preview. Drag to rotate.">
           <div class="kit-zoom" id="kit-zoom">
             <div class="kit-orbit" id="kit-orbit">
+              <canvas class="kit-body-canvas" id="kit-body" aria-hidden="true"></canvas>
               <div class="garment garment-top">
                 <div class="face front">
                   <?php sg_kit_top('front'); ?>
