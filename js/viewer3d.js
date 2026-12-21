@@ -52,9 +52,9 @@
       if (Math.hypot(dx, dy) > 6) moved = true;
       if (!moved) return;
       event.preventDefault();
-      rotY = baseY + dx * 0.55;
+      rotY = baseY + dx * (options.dragY == null ? 0.55 : options.dragY);
       if (options.maxY) rotY = clamp(rotY, -options.maxY, options.maxY);
-      rotX = options.lockX ? 0 : clamp(baseX - dy * 0.22, -18, 18);
+      rotX = options.lockX ? 0 : clamp(baseX - dy * (options.dragX == null ? 0.22 : options.dragX), options.minX == null ? -18 : options.minX, options.maxX == null ? 18 : options.maxX);
       apply();
     });
 
@@ -84,11 +84,11 @@
         apply();
         event.preventDefault();
       } else if (event.key === "ArrowUp") {
-        rotX = clamp(rotX + 6, -18, 18);
+        rotX = clamp(rotX + 6, options.minX == null ? -18 : options.minX, options.maxX == null ? 18 : options.maxX);
         apply();
         event.preventDefault();
       } else if (event.key === "ArrowDown") {
-        rotX = clamp(rotX - 6, -18, 18);
+        rotX = clamp(rotX - 6, options.minX == null ? -18 : options.minX, options.maxX == null ? 18 : options.maxX);
         apply();
         event.preventDefault();
       }

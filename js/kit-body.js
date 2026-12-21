@@ -7,6 +7,11 @@
     return [parseInt(value.slice(0, 2), 16), parseInt(value.slice(2, 4), 16), parseInt(value.slice(4, 6), 16)];
   }
 
+  function lining(hex) {
+    const [red, green, blue] = rgb(hex);
+    return `rgb(${Math.round(red * 0.42 + 150)}, ${Math.round(green * 0.42 + 156)}, ${Math.round(blue * 0.42 + 162)})`;
+  }
+
   function paint(hex, light) {
     const [red, green, blue] = rgb(hex);
     const tone = Math.max(0.42, Math.min(1.18, light));
@@ -61,20 +66,20 @@
   function torsoRings(kind) {
     if (kind === "basketball") {
       return [
-        { y: 1.00, rx: 0.13, rz: 0.12 },
-        { y: 0.88, rx: 0.28, rz: 0.17 },
-        { y: 0.74, rx: 0.33, rz: 0.20 },
-        { y: 0.58, rx: 0.315, rz: 0.19 },
-        { y: 0.42, rx: 0.28, rz: 0.165 },
-        { y: 0.26, rx: 0.245, rz: 0.145 },
-        { y: 0.10, rx: 0.255, rz: 0.15 },
-        { y: -0.04, rx: 0.275, rz: 0.155 },
+        { y: 1.00, rx: 0.15, rz: 0.132 },
+        { y: 0.91, rx: 0.255, rz: 0.168 },
+        { y: 0.80, rx: 0.325, rz: 0.195 },
+        { y: 0.64, rx: 0.31, rz: 0.188 },
+        { y: 0.46, rx: 0.278, rz: 0.164 },
+        { y: 0.28, rx: 0.248, rz: 0.146 },
+        { y: 0.10, rx: 0.256, rz: 0.15 },
+        { y: -0.04, rx: 0.276, rz: 0.156 },
       ];
     }
     if (kind === "tracksuit" || kind === "hoodie") {
       return [
-        { y: 0.98, rx: 0.14, rz: 0.125 },
-        { y: 0.86, rx: 0.31, rz: 0.18 },
+        { y: 1.00, rx: 0.152, rz: 0.136 },
+        { y: 0.90, rx: 0.30, rz: 0.185 },
         { y: 0.72, rx: 0.36, rz: 0.205 },
         { y: 0.54, rx: 0.335, rz: 0.195 },
         { y: 0.36, rx: 0.30, rz: 0.175 },
@@ -84,14 +89,15 @@
       ];
     }
     return [
-      { y: 0.99, rx: 0.12, rz: 0.115 },
-      { y: 0.90, rx: 0.30, rz: 0.175 },
-      { y: 0.76, rx: 0.35, rz: 0.22 },
-      { y: 0.60, rx: 0.325, rz: 0.21 },
-      { y: 0.44, rx: 0.28, rz: 0.18 },
-      { y: 0.28, rx: 0.228, rz: 0.152 },
-      { y: 0.12, rx: 0.262, rz: 0.152 },
-      { y: -0.02, rx: 0.282, rz: 0.158 },
+      { y: 1.00, rx: 0.152, rz: 0.136 },
+      { y: 0.92, rx: 0.275, rz: 0.20 },
+      { y: 0.82, rx: 0.33, rz: 0.24 },
+      { y: 0.72, rx: 0.342, rz: 0.25 },
+      { y: 0.58, rx: 0.316, rz: 0.232 },
+      { y: 0.42, rx: 0.276, rz: 0.20 },
+      { y: 0.26, rx: 0.24, rz: 0.176 },
+      { y: 0.10, rx: 0.264, rz: 0.154 },
+      { y: -0.04, rx: 0.284, rz: 0.16 },
     ];
   }
 
@@ -150,22 +156,25 @@
     });
   }
 
-  function addRings(quads, rings, segments, colorAt, rotY, rotX) {
+  function addRings(quads, rings, segments, colorAt, rotY, rotX, skip) {
     for (let ring = 0; ring < rings.length - 1; ring += 1) {
       for (let step = 0; step < segments; step += 1) {
+        const u = (step + 0.5) / segments;
+        const v = (ring + 0.5) / (rings.length - 1);
+        if (skip && skip(u, v)) continue;
         const a0 = (step / segments) * Math.PI * 2;
         const a1 = ((step + 1) / segments) * Math.PI * 2;
         const point = (item, angle) => ({
           x: item.x + Math.sin(angle) * item.rx,
-          y: item.y,
+          y: item.y - Math.max(0, Math.cos(angle)) * (item.drop || 0),
           z: item.z + Math.cos(angle) * item.rz,
         });
         pushQuad(
           quads,
           [point(rings[ring], a0), point(rings[ring], a1), point(rings[ring + 1], a1), point(rings[ring + 1], a0)],
           colorAt,
-          (step + 0.5) / segments,
-          (ring + 0.5) / (rings.length - 1),
+          u,
+          v,
           rotY,
           rotX
         );
@@ -173,22 +182,72 @@
     }
   }
 
+  function normalize(vector) {
+    const length = Math.hypot(vector.x, vector.y, vector.z) || 1;
+    return { x: vector.x / length, y: vector.y / length, z: vector.z / length };
+  }
+
+  function cross(a, b) {
+    return {
+      x: a.y * b.z - a.z * b.y,
+      y: a.z * b.x - a.x * b.z,
+      z: a.x * b.y - a.y * b.x,
+    };
+  }
+
+  function rotateAround(vector, axis, angle) {
+    const c = Math.cos(angle);
+    const s = Math.sin(angle);
+    const dot = vector.x * axis.x + vector.y * axis.y + vector.z * axis.z;
+    const spun = cross(axis, vector);
+    return {
+      x: vector.x * c + spun.x * s + axis.x * dot * (1 - c),
+      y: vector.y * c + spun.y * s + axis.y * dot * (1 - c),
+      z: vector.z * c + spun.z * s + axis.z * dot * (1 - c),
+    };
+  }
+
+  function chainFrames(joints) {
+    const dirs = joints.map((joint, index) => {
+      const prev = joints[Math.max(0, index - 1)];
+      const next = joints[Math.min(joints.length - 1, index + 1)];
+      return normalize({ x: next.x - prev.x, y: next.y - prev.y, z: next.z - prev.z });
+    });
+    const frames = [basis(dirs[0])];
+    for (let index = 1; index < joints.length; index += 1) {
+      const prev = frames[index - 1];
+      const dir = dirs[index];
+      let axis = cross(prev.dir, dir);
+      const axisLen = Math.hypot(axis.x, axis.y, axis.z);
+      let normal = prev.normal;
+      if (axisLen > 1e-5) {
+        axis = { x: axis.x / axisLen, y: axis.y / axisLen, z: axis.z / axisLen };
+        const align = Math.max(-1, Math.min(1, prev.dir.x * dir.x + prev.dir.y * dir.y + prev.dir.z * dir.z));
+        normal = rotateAround(prev.normal, axis, Math.acos(align));
+      }
+      const drift = normal.x * dir.x + normal.y * dir.y + normal.z * dir.z;
+      normal = normalize({ x: normal.x - dir.x * drift, y: normal.y - dir.y * drift, z: normal.z - dir.z * drift });
+      frames.push({ dir, normal, binormal: cross(dir, normal) });
+    }
+    return frames;
+  }
+
   function addChain(quads, joints, segments, colorAt, rotY, rotX) {
+    const frames = chainFrames(joints);
     for (let joint = 0; joint < joints.length - 1; joint += 1) {
       const start = joints[joint];
       const end = joints[joint + 1];
-      const frame = basis({ x: end.x - start.x, y: end.y - start.y, z: end.z - start.z });
       for (let step = 0; step < segments; step += 1) {
         const a0 = (step / segments) * Math.PI * 2;
         const a1 = ((step + 1) / segments) * Math.PI * 2;
-        const point = (item, angle) => ({
+        const point = (item, frame, angle) => ({
           x: item.x + (Math.cos(angle) * frame.normal.x + Math.sin(angle) * frame.binormal.x) * item.radius,
           y: item.y + (Math.cos(angle) * frame.normal.y + Math.sin(angle) * frame.binormal.y) * item.radius,
           z: item.z + (Math.cos(angle) * frame.normal.z + Math.sin(angle) * frame.binormal.z) * item.radius,
         });
         pushQuad(
           quads,
-          [point(start, a0), point(start, a1), point(end, a1), point(end, a0)],
+          [point(start, frames[joint], a0), point(start, frames[joint], a1), point(end, frames[joint + 1], a1), point(end, frames[joint + 1], a0)],
           colorAt,
           (step + 0.5) / segments,
           (joint + 0.5) / (joints.length - 1),
@@ -271,17 +330,18 @@
 
   function armJoints(side, longSleeve) {
     const joints = [
-      { x: side * 0.32, y: 0.78, z: 0.12, radius: 0.078 },
-      { x: side * 0.355, y: 0.68, z: 0.14, radius: 0.072 },
-      { x: side * 0.37, y: 0.58, z: 0.15, radius: 0.064 },
-      { x: side * 0.375, y: 0.48, z: 0.145, radius: 0.056 },
-      { x: side * 0.37, y: 0.28, z: 0.13, radius: 0.048 },
-      { x: side * 0.36, y: 0.08, z: 0.11, radius: 0.04 },
-      { x: side * 0.355, y: -0.02, z: 0.1, radius: 0.036 },
+      { x: side * 0.22, y: 0.86, z: 0.03, radius: 0.112 },
+      { x: side * 0.34, y: 0.76, z: 0.045, radius: 0.102 },
+      { x: side * 0.42, y: 0.64, z: 0.055, radius: 0.092 },
+      { x: side * 0.46, y: 0.52, z: 0.055, radius: 0.084 },
+      { x: side * 0.47, y: 0.40, z: 0.05, radius: 0.076 },
+      { x: side * 0.46, y: 0.22, z: 0.04, radius: 0.058 },
+      { x: side * 0.44, y: 0.04, z: 0.03, radius: 0.046 },
+      { x: side * 0.43, y: -0.08, z: 0.02, radius: 0.04 },
     ];
     if (longSleeve) {
-      joints[1].radius = 0.074;
-      joints[2].radius = 0.064;
+      joints[1].radius = 0.09;
+      joints[2].radius = 0.08;
     }
     return joints;
   }
@@ -303,7 +363,7 @@
       unit: Math.min(width / 1.42, height / (kind === "hoodie" || state.bottom === "pants" ? 2.7 : 2.45)),
     };
     const rotY = state.rotY || 0;
-    const rotX = state.rotX || 0;
+    const rotX = (state.rotX || 0) + 7;
     const quads = [];
     const segments = 36;
     const showTop = kind !== "shorts";
@@ -316,46 +376,6 @@
     ctx.beginPath();
     ctx.ellipse(view.cx, height * 0.92, width * 0.2, 11, 0, 0, Math.PI * 2);
     ctx.fill();
-
-    addChain(
-      quads,
-      [
-        { x: 0, y: 0.98, z: 0, radius: 0.07 },
-        { x: 0, y: 1.08, z: 0, radius: 0.074 },
-        { x: 0, y: 1.16, z: 0, radius: 0.078 },
-      ],
-      16,
-      (_u, _v, normal) => paint(SKIN, lightAt(normal)),
-      rotY,
-      rotX
-    );
-
-    if (showTop) {
-      [-1, 1].forEach((side) => {
-        const joints = armJoints(side, longSleeve);
-        const skinJoints = bareArms ? joints : joints.slice(longSleeve ? 5 : 3);
-        if (skinJoints.length > 1) {
-          addChain(quads, skinJoints, 12, (_u, _v, normal) => paint(SKIN, lightAt(normal) * 0.97), rotY, rotX);
-        }
-      });
-    }
-
-    if (showBottom) {
-      [-1, 1].forEach((side) => {
-        addChain(
-          quads,
-          [
-            { x: side * 0.1, y: -0.34, z: 0, radius: 0.058 },
-            { x: side * 0.11, y: pants ? -0.7 : -0.52, z: 0.01, radius: 0.05 },
-            { x: side * 0.11, y: pants ? -1.08 : -0.78, z: 0.01, radius: 0.044 },
-          ],
-          12,
-          (_u, _v, normal) => paint(SKIN, lightAt(normal) * 0.95),
-          rotY,
-          rotX
-        );
-      });
-    }
 
     if (showBottom) {
       addRings(
@@ -384,6 +404,17 @@
           rotY,
           rotX
         );
+        addChain(
+          quads,
+          [
+            { x: side * 0.11, y: -0.2, z: 0, radius: 0.086 },
+            { x: side * 0.12, y: end, z: 0, radius: 0.07 },
+          ],
+          12,
+          (_u, _v, normal) => paint(lining(state.bottomColor), lightAt(normal) * 0.9),
+          rotY,
+          rotX
+        );
       });
       addRings(
         quads,
@@ -408,17 +439,36 @@
         rotY,
         rotX
       );
+      addRings(
+        quads,
+        rings.map((ring) => ({ ...ring, rx: ring.rx * 0.9, rz: ring.rz * 0.88 })),
+        segments,
+        (_u, _v, normal) => paint(lining(state.body), lightAt(normal) * 0.86),
+        rotY,
+        rotX
+      );
+      addRings(
+        quads,
+        [
+          { x: 0, y: -0.02, z: 0, rx: 0.268, rz: 0.148 },
+          { x: 0, y: -0.04, z: 0, rx: 0.246, rz: 0.136 },
+        ],
+        segments,
+        (_u, _v, normal) => paint(lining(state.body), lightAt(normal) * 0.9),
+        rotY,
+        rotX
+      );
       if (!bareArms) {
         [-1, 1].forEach((side) => {
           const joints = armJoints(side, longSleeve);
-          const sleeve = longSleeve ? joints.slice(0, 6) : joints.slice(0, 4);
+          const sleeve = longSleeve ? joints : joints.slice(0, 5);
           addChain(
             quads,
             sleeve.map((joint, index) => ({
               ...joint,
-              radius: joint.radius + (index === sleeve.length - 1 ? 0.012 : 0.016),
+              radius: joint.radius + (index === sleeve.length - 1 ? 0.012 : 0.02),
             })),
-            14,
+            16,
             (_u, v, normal) => {
               const cuff = v > 0.78;
               const color = cuff || state.design === "contrast" ? state.trim : state.body;
@@ -427,16 +477,66 @@
             rotY,
             rotX
           );
+          addChain(
+            quads,
+            sleeve.map((joint) => ({ ...joint, radius: joint.radius * 0.74 })),
+            14,
+            (_u, _v, normal) => paint(lining(state.body), lightAt(normal) * 0.88),
+            rotY,
+            rotX
+          );
+          const cuff = sleeve[sleeve.length - 1];
+          const cuffFrame = chainFrames(sleeve)[sleeve.length - 1];
+          for (let step = 0; step < 16; step += 1) {
+            const a0 = (step / 16) * Math.PI * 2;
+            const a1 = ((step + 1) / 16) * Math.PI * 2;
+            const mouth = (radius, angle) => ({
+              x: cuff.x + (Math.cos(angle) * cuffFrame.normal.x + Math.sin(angle) * cuffFrame.binormal.x) * radius,
+              y: cuff.y + (Math.cos(angle) * cuffFrame.normal.y + Math.sin(angle) * cuffFrame.binormal.y) * radius,
+              z: cuff.z + (Math.cos(angle) * cuffFrame.normal.z + Math.sin(angle) * cuffFrame.binormal.z) * radius,
+            });
+            pushQuad(
+              quads,
+              [mouth(cuff.radius + 0.012, a0), mouth(cuff.radius + 0.012, a1), mouth(cuff.radius * 0.68, a1), mouth(cuff.radius * 0.68, a0)],
+              (_u, _v, normal) => paint(lining(state.design === "contrast" ? state.trim : state.body), lightAt(normal) * 0.92),
+              (step + 0.5) / 16,
+              1,
+              rotY,
+              rotX
+            );
+          }
         });
       }
       addRings(
         quads,
         [
-          { x: 0, y: 1.01, z: 0, rx: 0.128, rz: 0.122 },
-          { x: 0, y: 0.94, z: 0.01, rx: 0.155, rz: 0.14 },
+          { x: 0, y: 1.056, z: 0, rx: 0.148, rz: 0.13, drop: 0.03 },
+          { x: 0, y: 1.008, z: 0.002, rx: 0.174, rz: 0.154, drop: 0.012 },
         ],
         segments,
         (_u, _v, normal) => paint(state.collar, lightAt(normal)),
+        rotY,
+        rotX
+      );
+      addRings(
+        quads,
+        [
+          { x: 0, y: 1.054, z: 0, rx: 0.146, rz: 0.128, drop: 0.03 },
+          { x: 0, y: 1.048, z: 0, rx: 0.12, rz: 0.106, drop: 0.026 },
+        ],
+        segments,
+        (_u, _v, normal) => paint(state.collar, lightAt(normal) * 0.92),
+        rotY,
+        rotX
+      );
+      addRings(
+        quads,
+        [
+          { x: 0, y: 1.046, z: 0, rx: 0.118, rz: 0.104, drop: 0.024 },
+          { x: 0, y: 0.94, z: 0, rx: 0.128, rz: 0.112, drop: 0.01 },
+        ],
+        28,
+        (_u, _v, normal) => paint(lining(state.body), lightAt(normal) * 0.78),
         rotY,
         rotX
       );

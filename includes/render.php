@@ -265,8 +265,8 @@ if ($slug === 'design') {
         <div class="designer-tools" aria-label="View controls">
           <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
           <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
-          <button type="button" data-rotate="-28" aria-label="Turn left">↺</button>
-          <button type="button" data-rotate="28" aria-label="Turn right">↻</button>
+          <button type="button" data-rotate="-18" aria-label="Turn left">↺</button>
+          <button type="button" data-rotate="18" aria-label="Turn right">↻</button>
           <button type="button" data-kit-view="front" aria-label="Reset view">⌂</button>
         </div>
         <div class="kit-stage" id="kit-stage" data-kind="soccer" data-bottom="shorts" data-design="classic" tabindex="0" aria-label="3D uniform preview. Drag to rotate.">

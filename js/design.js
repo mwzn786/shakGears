@@ -18,8 +18,9 @@ const logoImage = document.querySelector("#kit-logo");
 const stage = document.querySelector("#kit-stage");
 const orbit = document.querySelector("#kit-orbit");
 const kitCanvas = document.querySelector("#kit-body");
-let kitRotY = -90;
-let kitRotX = 4;
+let kitRotY = 0;
+let kitRotX = 0;
+let introFrame = 0;
 let logoBitmap = null;
 const zoomBox = document.querySelector("#kit-zoom");
 const quote = document.querySelector("#design-quote");
@@ -176,16 +177,39 @@ function rebuildDepth() {
 let rotation = null;
 if (stage && orbit && window.sgBindRotation) {
   rotation = window.sgBindRotation(stage, orbit, {
-    rotY: -90,
-    rotX: 4,
+    rotY: 0,
+    rotX: 0,
     lockX: false,
     transform: false,
+    dragY: 0.42,
+    dragX: -0.16,
+    minX: -26,
+    maxX: 26,
     onRotate(nextY, nextX) {
       kitRotY = nextY;
       kitRotX = nextX;
       drawKit();
     },
   });
+  stage.addEventListener("pointerdown", () => {
+    if (introFrame) cancelAnimationFrame(introFrame);
+    introFrame = 0;
+  });
+}
+
+function playIntroTurn() {
+  if (!rotation || !stage || stage.hidden) return;
+  if (introFrame) cancelAnimationFrame(introFrame);
+  const started = performance.now();
+  const from = -70;
+  rotation.setRotation(from, 0);
+  function step(now) {
+    const t = Math.min(1, (now - started) / 1600);
+    const eased = 1 - Math.pow(1 - t, 3);
+    rotation.setRotation(from * (1 - eased), 0);
+    introFrame = t < 1 ? requestAnimationFrame(step) : 0;
+  }
+  introFrame = requestAnimationFrame(step);
 }
 
 function showStatus(message) {
@@ -302,6 +326,7 @@ document.querySelectorAll("[data-product]").forEach((button) => {
     product.value = button.dataset.product;
     setStep("design");
     updatePreview();
+    playIntroTurn();
   });
 });
 
@@ -406,7 +431,7 @@ document.querySelectorAll("[data-rotate]").forEach((button) => {
 document.querySelectorAll("[data-kit-view]").forEach((button) => {
   button.addEventListener("click", () => {
     if (!rotation) return;
-    rotation.setRotation(-90, 4);
+    rotation.setRotation(0, 0);
     zoom = window.innerWidth <= 980 ? 0.82 : 1.35;
     customZoom = false;
     updatePreview();
@@ -462,7 +487,7 @@ if (reset) {
       logoName: "",
       logoSize: "32",
     });
-    if (rotation) rotation.setRotation(-90, 4);
+    if (rotation) rotation.setRotation(0, 0);
     zoom = window.innerWidth <= 980 ? 0.82 : 1.35;
     customZoom = false;
     updatePreview();
@@ -493,3 +518,4 @@ if (continueDraft) {
 
 setStep(step);
 updatePreview();
+if (product && product.value) playIntroTurn();
