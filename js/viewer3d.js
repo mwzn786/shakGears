@@ -14,9 +14,14 @@
     let baseX = 0;
 
     function apply() {
-      target.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+      if (options.transform !== false) {
+        target.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+      }
       stage.dataset.rotY = String(Math.round(rotY));
+      const facing = ((rotY % 360) + 360) % 360;
+      stage.dataset.facing = (facing > 50 && facing < 130) || (facing > 230 && facing < 310) ? "side" : "flat";
       stage.style.setProperty("--tilt", String(Math.abs(Math.sin((rotY * Math.PI) / 180)).toFixed(3)));
+      if (options.onRotate) options.onRotate(rotY, rotX);
     }
 
     function setRotation(nextY, nextX) {
@@ -47,9 +52,9 @@
       if (Math.hypot(dx, dy) > 6) moved = true;
       if (!moved) return;
       event.preventDefault();
-      rotY = baseY + dx * 0.55;
+      rotY = baseY + dx * (options.dragY == null ? 0.55 : options.dragY);
       if (options.maxY) rotY = clamp(rotY, -options.maxY, options.maxY);
-      rotX = options.lockX ? 0 : clamp(baseX - dy * 0.22, -18, 18);
+      rotX = options.lockX ? 0 : clamp(baseX - dy * (options.dragX == null ? 0.22 : options.dragX), options.minX == null ? -18 : options.minX, options.maxX == null ? 18 : options.maxX);
       apply();
     });
 
@@ -79,11 +84,11 @@
         apply();
         event.preventDefault();
       } else if (event.key === "ArrowUp") {
-        rotX = clamp(rotX + 6, -18, 18);
+        rotX = clamp(rotX + 6, options.minX == null ? -18 : options.minX, options.maxX == null ? 18 : options.maxX);
         apply();
         event.preventDefault();
       } else if (event.key === "ArrowDown") {
-        rotX = clamp(rotX - 6, -18, 18);
+        rotX = clamp(rotX - 6, options.minX == null ? -18 : options.minX, options.maxX == null ? 18 : options.maxX);
         apply();
         event.preventDefault();
       }

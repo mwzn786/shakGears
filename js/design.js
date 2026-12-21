@@ -17,6 +17,11 @@ const logoClear = document.querySelector("#design-logo-clear");
 const logoImage = document.querySelector("#kit-logo");
 const stage = document.querySelector("#kit-stage");
 const orbit = document.querySelector("#kit-orbit");
+const kitCanvas = document.querySelector("#kit-body");
+let kitRotY = 0;
+let kitRotX = 0;
+let introFrame = 0;
+let logoBitmap = null;
 const zoomBox = document.querySelector("#kit-zoom");
 const quote = document.querySelector("#design-quote");
 const reset = document.querySelector("#design-reset");
@@ -24,8 +29,14 @@ const undoButton = document.querySelector("#design-undo");
 const saveButton = document.querySelector("#design-save");
 const status = document.querySelector("#design-status");
 const bottomField = document.querySelector(".bottom-field");
+const designer = document.querySelector("#designer");
+const productName = document.querySelector("#designer-product-name");
+const emptyPreview = document.querySelector("#designer-empty");
+const continueDesign = document.querySelector("#design-continue");
+const continueDraft = document.querySelector("#design-continue-draft");
 const initialProduct = product ? product.value : "";
 const draftKey = "shak-design-draft";
+let step = designer ? designer.dataset.step || "product" : "product";
 
 const kinds = {
   "soccer-uniforms": "soccer",
@@ -104,14 +115,46 @@ function applyState(state) {
   showFront.checked = state.showFront;
   showBackName.checked = state.showBackName;
   showBackNumber.checked = state.showBackNumber;
-  logoData = state.logoData || "";
-  logoName = state.logoName || "";
-  logoSize.value = state.logoSize || "32";
+      logoData = state.logoData || "";
+      logoName = state.logoName || "";
+      logoBitmap = null;
+      if (logoData) {
+        logoBitmap = new Image();
+        logoBitmap.onload = () => drawKit();
+        logoBitmap.src = logoData;
+      }
+      logoSize.value = state.logoSize || "32";
   applying = false;
   updatePreview();
 }
 
+function drawKit() {
+  if (!kitCanvas || !window.sgDrawKitBody || !stage) return;
+  window.sgDrawKitBody(kitCanvas, {
+    kind: stage.dataset.kind || "soccer",
+    design,
+    bottom: stage.dataset.bottom || "shorts",
+    body: body.value,
+    trim: trim.value,
+    collar: collar.value,
+    bottomColor: bottom.value,
+    ink: textColor.value || contrastInk(body.value),
+    font: font.value,
+    numberSize: textSize.value,
+    logoSize: logoSize.value,
+    number: number.value || "10",
+    team: team.value || "TEAM",
+    showFront: showFront.checked,
+    showBackName: showBackName.checked,
+    showBackNumber: showBackNumber.checked,
+    logo: logoBitmap,
+    rotY: kitRotY,
+    rotX: kitRotX,
+  });
+}
+
 function rebuildDepth() {
+  if (kitCanvas) return;
   if (!stage) return;
   stage.querySelectorAll(".kit-stack").forEach((stack) => stack.remove());
   stage.querySelectorAll(".garment").forEach((garment) => {
@@ -133,7 +176,40 @@ function rebuildDepth() {
 
 let rotation = null;
 if (stage && orbit && window.sgBindRotation) {
-  rotation = window.sgBindRotation(stage, orbit, { rotY: 0, rotX: 0, lockX: false });
+  rotation = window.sgBindRotation(stage, orbit, {
+    rotY: 0,
+    rotX: 0,
+    lockX: false,
+    transform: false,
+    dragY: 0.42,
+    dragX: -0.16,
+    minX: -26,
+    maxX: 26,
+    onRotate(nextY, nextX) {
+      kitRotY = nextY;
+      kitRotX = nextX;
+      drawKit();
+    },
+  });
+  stage.addEventListener("pointerdown", () => {
+    if (introFrame) cancelAnimationFrame(introFrame);
+    introFrame = 0;
+  });
+}
+
+function playIntroTurn() {
+  if (!rotation || !stage || stage.hidden) return;
+  if (introFrame) cancelAnimationFrame(introFrame);
+  const started = performance.now();
+  const from = -70;
+  rotation.setRotation(from, 0);
+  function step(now) {
+    const t = Math.min(1, (now - started) / 1600);
+    const eased = 1 - Math.pow(1 - t, 3);
+    rotation.setRotation(from * (1 - eased), 0);
+    introFrame = t < 1 ? requestAnimationFrame(step) : 0;
+  }
+  introFrame = requestAnimationFrame(step);
 }
 
 function showStatus(message) {
@@ -142,8 +218,38 @@ function showStatus(message) {
   status.textContent = message;
 }
 
+function setStep(next) {
+  step = next;
+  if (designer) designer.dataset.step = next;
+  document.querySelectorAll(".designer-step").forEach((panel) => {
+    panel.hidden = panel.dataset.step !== next;
+  });
+  document.querySelectorAll("[data-step-label]").forEach((label) => {
+    label.classList.toggle("active", label.dataset.stepLabel === next);
+    label.classList.toggle("done", ["product", "design", "customize"].indexOf(label.dataset.stepLabel) < ["product", "design", "customize"].indexOf(next));
+  });
+  const ready = Boolean(product && product.value);
+  if (emptyPreview) emptyPreview.hidden = ready;
+  if (stage) stage.hidden = !ready;
+  document.querySelectorAll(".designer-tools").forEach((tools) => {
+    tools.hidden = !ready;
+  });
+  if (productName) {
+    productName.textContent = ready ? product.options[product.selectedIndex].text : "Choose a product to begin.";
+  }
+  document.querySelectorAll(".product-choice").forEach((button) => {
+    button.classList.toggle("active", button.dataset.product === product.value);
+  });
+  const actions = document.querySelector(".designer-actions");
+  if (actions) actions.hidden = next !== "customize";
+}
+
 function updatePreview() {
-  if (!stage) return;
+  if (!stage || !product) return;
+  if (!product.value) {
+    setStep(step);
+    return;
+  }
   stage.dataset.kind = kinds[product.value] || "soccer";
   stage.dataset.bottom = pants.has(product.value) ? "pants" : "shorts";
   stage.dataset.design = design;
@@ -181,7 +287,7 @@ function updatePreview() {
   document.querySelector("#swatch-trim").style.background = trim.value;
   document.querySelector("#swatch-collar").style.background = collar.value;
   document.querySelector("#swatch-bottom").style.background = bottom.value;
-  document.querySelectorAll("[data-design]").forEach((button) => {
+  document.querySelectorAll(".design-choice[data-design]").forEach((button) => {
     button.classList.toggle("active", button.dataset.design === design);
   });
   const notes = [
@@ -190,7 +296,7 @@ function updatePreview() {
     `Main ${body.value}`,
     `Second ${trim.value}`,
     `Collar ${collar.value}`,
-    `Shorts or pants ${bottom.value}`,
+    ...(noBottom.has(product.value) ? [] : [`Shorts or pants ${bottom.value}`]),
     `Name ${label}`,
     `Number ${digits}`,
     `Font ${font.options[font.selectedIndex].text}`,
@@ -198,6 +304,7 @@ function updatePreview() {
   ].join(". ");
   quote.href = `/quote/?product=${encodeURIComponent(product.value)}&notes=${encodeURIComponent(notes)}`;
   rebuildDepth();
+  drawKit();
 }
 
 document.querySelectorAll("[data-tab]").forEach((button) => {
@@ -213,11 +320,34 @@ document.querySelectorAll("[data-tab]").forEach((button) => {
   });
 });
 
-document.querySelectorAll("[data-design]").forEach((button) => {
+document.querySelectorAll("[data-product]").forEach((button) => {
+  button.addEventListener("click", () => {
+    remember();
+    product.value = button.dataset.product;
+    setStep("design");
+    updatePreview();
+    playIntroTurn();
+  });
+});
+
+document.querySelectorAll(".design-choice[data-design]").forEach((button) => {
   button.addEventListener("click", () => {
     remember();
     design = button.dataset.design;
     updatePreview();
+  });
+});
+
+if (continueDesign) {
+  continueDesign.addEventListener("click", () => {
+    if (!product.value) return;
+    setStep("customize");
+  });
+}
+
+document.querySelectorAll("[data-goto]").forEach((button) => {
+  button.addEventListener("click", () => {
+    setStep(button.dataset.goto);
   });
 });
 
@@ -262,6 +392,9 @@ if (logoInput) {
       remember();
       logoData = String(reader.result || "");
       logoName = file.name;
+      logoBitmap = new Image();
+      logoBitmap.onload = () => drawKit();
+      logoBitmap.src = logoData;
       updatePreview();
     };
     reader.readAsDataURL(file);
@@ -273,6 +406,7 @@ if (logoClear) {
     remember();
     logoData = "";
     logoName = "";
+    logoBitmap = null;
     if (logoInput) logoInput.value = "";
     updatePreview();
   });
@@ -305,9 +439,11 @@ document.querySelectorAll("[data-kit-view]").forEach((button) => {
 });
 
 window.addEventListener("resize", () => {
-  if (customZoom) return;
-  zoom = window.innerWidth <= 980 ? 0.82 : 1.35;
-  if (zoomBox) zoomBox.style.transform = `scale(${zoom})`;
+  if (!customZoom) {
+    zoom = window.innerWidth <= 980 ? 0.82 : 1.35;
+    if (zoomBox) zoomBox.style.transform = `scale(${zoom})`;
+  }
+  drawKit();
 });
 
 if (undoButton) {
@@ -333,7 +469,7 @@ if (reset) {
   reset.addEventListener("click", () => {
     remember();
     applyState({
-      product: initialProduct,
+      product: "",
       design: "classic",
       body: "#10243f",
       trim: "#e10613",
@@ -355,14 +491,31 @@ if (reset) {
     zoom = window.innerWidth <= 980 ? 0.82 : 1.35;
     customZoom = false;
     updatePreview();
+    setStep("product");
     showStatus("Designer reset.");
   });
 }
 
-try {
-  const saved = JSON.parse(localStorage.getItem(draftKey) || "null");
-  if (saved && saved.product) applyState(saved);
-  else updatePreview();
-} catch (error) {
-  updatePreview();
+if (continueDraft) {
+  continueDraft.addEventListener("click", () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(draftKey) || "null");
+      if (!saved || !saved.product) return;
+      applyState(saved);
+      setStep("customize");
+      showStatus("Saved draft restored.");
+    } catch (error) {
+      showStatus("The saved draft could not be opened.");
+    }
+  });
+  try {
+    const saved = JSON.parse(localStorage.getItem(draftKey) || "null");
+    continueDraft.hidden = !(saved && saved.product);
+  } catch (error) {
+    continueDraft.hidden = true;
+  }
 }
+
+setStep(step);
+updatePreview();
+if (product && product.value) playIntroTurn();

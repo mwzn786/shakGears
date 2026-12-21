@@ -212,8 +212,27 @@ if (preg_match('#^products/([a-z0-9-]+)$#', $slug, $match)) {
 }
 
 if ($slug === 'design') {
-    $selected = (string) ($_GET['product'] ?? 'soccer-uniforms');
-    sg_header($content, 'Design Your Own Uniform | Shak Gears', 'Preview team colors, a team name, and a number, then send the look with a quote request.', 'https://shakgears.com/design/');
+    $selected = (string) ($_GET['product'] ?? '');
+    if ($selected !== '' && sg_product($content, $selected) === null) {
+        $selected = '';
+    }
+    $startStep = $selected === '' ? 'product' : 'design';
+    $productKinds = [
+        'soccer-uniforms' => 'soccer',
+        'basketball-uniforms' => 'basketball',
+        'cricket-uniforms' => 'cricket',
+        'baseball-uniforms' => 'baseball',
+        'tracksuits' => 'tracksuit',
+        'running-shorts' => 'shorts',
+        'hoodies' => 'hoodie',
+        'polo-shirts' => 'polo',
+    ];
+    $productBottoms = [
+        'cricket-uniforms' => 'pants',
+        'baseball-uniforms' => 'pants',
+        'tracksuits' => 'pants',
+    ];
+    sg_header($content, 'Design Your Own Uniform | Shak Gears', 'Choose a product, pick a design, then customize colours, text, and logos before requesting a quote.', 'https://shakgears.com/design/');
     sg_breadcrumbs([['label' => 'Design your uniform']]);
     ?>
     <?php
@@ -240,18 +259,20 @@ if ($slug === 'design') {
         '#2f6f8f' => 'Teal',
     ];
     ?>
-    <section class="designer" id="designer">
+    <section class="designer" id="designer" data-step="<?= sg_h($startStep) ?>">
       <div class="designer-stage" id="design-preview" aria-live="polite">
+        <p class="designer-empty" id="designer-empty">Select a product to start the design.</p>
         <div class="designer-tools" aria-label="View controls">
           <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
           <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
-          <button type="button" data-rotate="-28" aria-label="Turn left">↺</button>
-          <button type="button" data-rotate="28" aria-label="Turn right">↻</button>
+          <button type="button" data-rotate="-18" aria-label="Turn left">↺</button>
+          <button type="button" data-rotate="18" aria-label="Turn right">↻</button>
           <button type="button" data-kit-view="front" aria-label="Reset view">⌂</button>
         </div>
         <div class="kit-stage" id="kit-stage" data-kind="soccer" data-bottom="shorts" data-design="classic" tabindex="0" aria-label="3D uniform preview. Drag to rotate.">
           <div class="kit-zoom" id="kit-zoom">
             <div class="kit-orbit" id="kit-orbit">
+              <canvas class="kit-body-canvas" id="kit-body" aria-hidden="true"></canvas>
               <div class="garment garment-top">
                 <div class="face front">
                   <?php sg_kit_top('front'); ?>
@@ -263,10 +284,12 @@ if ($slug === 'design') {
                   <span class="back-name" id="back-name">SHAK</span>
                   <strong class="back-number" id="back-number">10</strong>
                 </div>
+                <div class="face side"><?php sg_kit_side_top(); ?></div>
               </div>
               <div class="garment garment-bottom" id="garment-bottom">
                 <div class="face front"><?php sg_kit_bottom('front'); ?></div>
                 <div class="face back"><?php sg_kit_bottom('back'); ?></div>
+                <div class="face side"><?php sg_kit_side_bottom(); ?></div>
               </div>
             </div>
           </div>
@@ -277,22 +300,41 @@ if ($slug === 'design') {
       <aside class="designer-panel">
         <div class="designer-head">
           <h1>Design your own uniform</h1>
-          <label>Product
-            <select id="design-product">
-              <?php foreach (sg_products($content) as $product): ?>
-                <option value="<?= sg_h($product['slug']) ?>"<?= $selected === $product['slug'] ? ' selected' : '' ?>><?= sg_h($product['name']) ?></option>
-              <?php endforeach; ?>
-            </select>
-          </label>
-          <p>Pick a design, colours, name, number, or logo. Final artwork is confirmed with the quote.</p>
+          <ol class="designer-steps">
+            <li data-step-label="product">1. Product</li>
+            <li data-step-label="design">2. Design</li>
+            <li data-step-label="customize">3. Customize</li>
+          </ol>
+          <p id="designer-product-name"><?= $selected !== '' ? sg_h((string) (sg_product($content, $selected)['name'] ?? '')) : 'Choose a product to begin.' ?></p>
+          <select id="design-product" hidden>
+            <option value="">Select a product</option>
+            <?php foreach (sg_products($content) as $product): ?>
+              <option value="<?= sg_h($product['slug']) ?>"<?= $selected === $product['slug'] ? ' selected' : '' ?>><?= sg_h($product['name']) ?></option>
+            <?php endforeach; ?>
+          </select>
         </div>
-        <div class="designer-tabs" role="tablist">
-          <button type="button" class="active" data-tab="design" role="tab" aria-selected="true">Design</button>
-          <button type="button" data-tab="colours" role="tab" aria-selected="false">Colours</button>
-          <button type="button" data-tab="text" role="tab" aria-selected="false">Text</button>
-          <button type="button" data-tab="logos" role="tab" aria-selected="false">Logos</button>
+        <div class="designer-step" data-step="product"<?= $startStep === 'product' ? '' : ' hidden' ?>>
+          <h2>Select a product</h2>
+          <div class="product-choices">
+            <?php foreach (sg_products($content) as $product): ?>
+              <?php
+                $kind = $productKinds[$product['slug']] ?? 'soccer';
+                $bottom = $productBottoms[$product['slug']] ?? 'shorts';
+              ?>
+              <button type="button" class="product-choice<?= $selected === $product['slug'] ? ' active' : '' ?>" data-product="<?= sg_h($product['slug']) ?>">
+                <span class="product-preview" data-kind="<?= sg_h($kind) ?>" data-bottom="<?= sg_h($bottom) ?>" data-design="classic" aria-hidden="true">
+                  <?php if ($kind !== 'shorts') sg_kit_top('front'); ?>
+                  <?php if (!in_array($kind, ['hoodie', 'polo'], true)) sg_kit_bottom('front'); ?>
+                </span>
+                <span><?= sg_h($product['name']) ?></span>
+              </button>
+            <?php endforeach; ?>
+          </div>
+          <button class="button secondary" type="button" id="design-continue-draft" hidden>Continue saved draft</button>
         </div>
-        <div class="designer-pane" data-pane="design">
+        <div class="designer-step" data-step="design"<?= $startStep === 'design' ? '' : ' hidden' ?>>
+          <h2>Select a design</h2>
+          <p>Choose a design for this product. You can change colours, text, and logos in the next step.</p>
           <div class="design-grid">
             <?php foreach ($designs as $id => $label): ?>
               <button type="button" class="design-choice<?= $id === 'classic' ? ' active' : '' ?>" data-design="<?= sg_h($id) ?>">
@@ -301,8 +343,22 @@ if ($slug === 'design') {
               </button>
             <?php endforeach; ?>
           </div>
+          <div class="step-actions">
+            <button class="button secondary" type="button" data-goto="product">Change product</button>
+            <button class="button" type="button" id="design-continue">Customize this design</button>
+          </div>
         </div>
-        <div class="designer-pane" data-pane="colours" hidden>
+        <div class="designer-step" data-step="customize" hidden>
+        <div class="step-actions">
+          <button class="button secondary" type="button" data-goto="product">Change product</button>
+          <button class="button secondary" type="button" data-goto="design">Change design</button>
+        </div>
+        <div class="designer-tabs" role="tablist">
+          <button type="button" class="active" data-tab="colours" role="tab" aria-selected="true">Colours</button>
+          <button type="button" data-tab="text" role="tab" aria-selected="false">Text</button>
+          <button type="button" data-tab="logos" role="tab" aria-selected="false">Logos</button>
+        </div>
+        <div class="designer-pane" data-pane="colours">
           <div class="colour-zones">
             <button type="button" class="colour-zone active" data-zone="body"><span class="zone-swatch" id="swatch-body"></span><span>Main colour</span></button>
             <button type="button" class="colour-zone" data-zone="trim"><span class="zone-swatch" id="swatch-trim"></span><span>Second colour</span></button>
@@ -354,6 +410,7 @@ if ($slug === 'design') {
           </label>
           <button class="button secondary" type="button" id="design-logo-clear">Remove logo</button>
           <p>The logo is placed on the chest for this preview. Attach the same file on the quote form so it can be reviewed.</p>
+        </div>
         </div>
         <div class="designer-actions">
           <button class="button secondary" type="button" id="design-undo">Undo</button>
